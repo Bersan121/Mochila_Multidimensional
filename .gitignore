@@ -1,0 +1,40 @@
+# Build
+build/
+
+# Saídas temporárias dos experimentos. results/conv/ (36 logs, ~150 KB) É versionado:
+# scripts/analyze.py precisa dele para regenerar as figuras de convergência.
+logs/*
+!logs/resumo_03.md
+.runner/
+tuning/log.txt
+
+# Ambiente Python
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Downloads parciais
+data/*.part
+
+# LaTeX (artefatos de compilação)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.nav
+*.snm
+*.vrb
+report/build.log
+
+# Arquivos de contexto do Claude Code
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+
+prompts/

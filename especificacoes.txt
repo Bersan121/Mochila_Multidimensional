@@ -1,0 +1,11 @@
+DCC136 - Inteligência Computacional - UFJF 2026.3 - Trabalho 2
+Grupo 3 (dupla): Gustavo Bersan e Vinícius Latini
+
+Problema: Mochila Multidimensional (MKP) 0-1
+Metaheurística: Algoritmo Genético com chaves aleatórias (implementado como BRKGA)
+Linguagem: C++ (C++17)
+Gerador de números aleatórios: Mersenne Twister (std::mt19937_64)
+Instâncias: OR-Library (mknap1 para validação; mknapcb1-9 para os experimentos)
+Comparador: Chu & Beasley (1998), arquivo mkcbres.txt
+
+Prazo da entrega final: 07/12/2026 (relatório com link do código-fonte e apresentação)
