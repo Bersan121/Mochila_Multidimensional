@@ -49,17 +49,19 @@ Apêndice opcional: tabela completa por instância (270 linhas com melhor, médi
 
 1. Título, grupo, link do repositório
 2. Problema + aplicação (nuvem)
-3. Exemplo ilustrativo
-4. Literatura: CB 1998 e BRKGA
-5. Representação por chaves + decodificador (figura: chaves → ordem → mochila)
-6. Busca local + ajuste lamarckiano
-7. Ciclo do BRKGA (figura: elite/mutantes/cruzamento)
-8. Parâmetros e calibração
-9. Projeto experimental (instâncias, sementes, orçamento, variantes)
-10. Resultado vs. CB (tabela-mãe resumida por m×n)
-11. Ablação (boxplot + diagrama CD)
-12. Convergência
-13. Análise crítica e limitações
-14. Conclusões e trabalhos futuros
+3. Literatura: CB 1998 e BRKGA
+4. Representação por chaves + decodificador (figura: chaves → ordem → mochila)
+5. Busca local + ajuste lamarckiano
+6. Ciclo do BRKGA (figura: elite/mutantes/cruzamento)
+7. Parâmetros e calibração
+8. Projeto experimental (instâncias, sementes, orçamento, variantes)
+9. Resultado vs. CB (tabela-mãe resumida por m×n)
+10. Ablação (boxplot + diagrama CD)
+11. Convergência
+12. Análise crítica e limitações
+13. Conclusões e trabalhos futuros
+
+O exemplo ilustrativo (guloso 16 vs. ótimo 18) ficou só no relatório: o grupo decidiu tirá-lo dos slides porque o
+ponto já foi mostrado em sala.
 
 O enunciado permite apresentar a partir do próprio relatório. Se faltar tempo, use as figuras do relatório nos slides.

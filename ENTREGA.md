@@ -7,7 +7,8 @@
 ## Antes de commitar (pendências do grupo)
 
 1. Conferir a seção **"Contribuição dos integrantes"** em `report/relatorio.tex` (divisão igualitária: Gustavo nas
-   Seções 2–5 e nos slides 1–7; Vinícius nas Seções 6–9 e nos slides 8–14) e ajustar se a divisão real for outra.
+   Seções 2–5; Vinícius nas Seções 6–9) e ajustar se a divisão real for outra. As notas dos slides sugerem Gustavo
+   nos slides 1–6 e Vinícius nos 7–13 (`[Gustavo]` / `[Vinícius]`); o relatório não fixa quem apresenta o quê.
 2. Recompilar os PDFs: `cd report && latexmk -pdf relatorio.tex slides.tex slides_notas.tex`.
 3. Revisar `report/relatorio.pdf`, `report/slides.pdf` e `report/slides_notas.pdf`.
 
@@ -93,6 +94,6 @@ Verificado em 07/12/2026:
 - [x] Relatório e slides sem código-fonte (sem listings/verbatim; só pseudocódigo em algorithm2e).
 - [x] Link do repositório no README, no relatório e nos slides.
 - [x] Referências: todas as citações resolvidas (sem `undefined` no log).
-- [x] PDFs compilados: `relatorio.pdf` (21 páginas: ~15 de corpo + referências + apêndice por instância), `slides.pdf` (14 slides), `slides_notas.pdf`.
+- [x] PDFs compilados: `relatorio.pdf` (21 páginas: ~15 de corpo + referências + apêndice por instância), `slides.pdf` (13 slides), `slides_notas.pdf`.
 - [x] Seção de contribuições preenchida (divisão igualitária); **grupo**: conferir.
 - [ ] **Grupo**: commitar, dar push e garantir acesso da professora ao repositório.

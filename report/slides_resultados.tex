@@ -1,6 +1,6 @@
-% Slides 10-14: resultados (números de tab/numeros.tex e tabelas geradas por scripts/analyze.py).
+% Slides 9-13: resultados (números de tab/numeros.tex e tabelas geradas por scripts/analyze.py).
 
-% 10 --------------------------------------------------------------------------
+% 9 --------------------------------------------------------------------------
 \begin{frame}{Resultado principal: BRKGA vs.\ Chu \& Beasley}
 \begin{columns}[T]
 \column{0.58\textwidth}
@@ -22,7 +22,7 @@ n e m grandes, principalmente 30 x 500. Estatisticamente CB é melhor, mas a dif
 percentual. Sem as instâncias de calibração o resultado é o mesmo, então não houve sobreajuste.}
 \end{frame}
 
-% 11 --------------------------------------------------------------------------
+% 10 --------------------------------------------------------------------------
 \begin{frame}{Onde perdemos: $m$ grande e mochila apertada}
 \centering
 \includegraphics[width=\textwidth]{gap_vs_n.pdf}
@@ -34,7 +34,7 @@ m = 30 e alfa 0,25 há distância. Hipótese: nossa eficiência usa pesos 1/b, e
 dizem quais recursos estão de fato escassos. E CB têm 12,5 vezes mais avaliações.}
 \end{frame}
 
-% 12 --------------------------------------------------------------------------
+% 11 --------------------------------------------------------------------------
 \begin{frame}{Ablação: o que cada componente acrescenta}
 \begin{columns}[c]
 \column{0.55\textwidth}
@@ -55,7 +55,7 @@ menos de 1 ms: o conhecimento do problema está no decodificador e na BL. No dia
 ligados, porque o Nemenyi é mais conservador.}
 \end{frame}
 
-% 13 --------------------------------------------------------------------------
+% 12 --------------------------------------------------------------------------
 \begin{frame}{Convergência e tempo}
 \begin{columns}[c]
 \column{0.6\textwidth}
@@ -72,7 +72,7 @@ ligados, porque o Nemenyi é mais conservador.}
 instâncias grandes o orçamento acabou antes da convergência, então parte da diferença para CB é orçamento.}
 \end{frame}
 
-% 14 --------------------------------------------------------------------------
+% 13 --------------------------------------------------------------------------
 \begin{frame}{Limitações e conclusões}
 \begin{columns}[T]
 \column{0.48\textwidth}
