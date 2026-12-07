@@ -17,9 +17,6 @@
   \item $n = 100$: empate quase total
 \end{itemize}
 \end{columns}
-\note{[Vinícius] A tabela é por grupo de m e n. Com n = 100 empatamos com CB quase sempre. A diferença aparece com
-n e m grandes, principalmente 30 x 500. Estatisticamente CB é melhor, mas a diferença média é de 0,02 ponto
-percentual. Sem as instâncias de calibração o resultado é o mesmo, então não houve sobreajuste.}
 \end{frame}
 
 % 10 --------------------------------------------------------------------------
@@ -29,9 +26,6 @@ percentual. Sem as instâncias de calibração o resultado é o mesmo, então n�
 \par\small
 $m = 30$: \finMCGap\% vs.\ \finMCCB\% (\finMCPerd{} derrotas em 90) \quad
 $\alpha = 0{,}25$: \finAlphaAGap\% vs.\ \finAlphaACB\%
-\note{[Vinícius] Linha cheia é a nossa média, tracejada é CB. Com alfa 0,75 as curvas quase se sobrepõem. Com
-m = 30 e alfa 0,25 há distância. Hipótese: nossa eficiência usa pesos 1/b, enquanto CB usam os duais da LP, que
-dizem quais recursos estão de fato escassos. E CB têm 12,5 vezes mais avaliações.}
 \end{frame}
 
 % 11 --------------------------------------------------------------------------
@@ -49,10 +43,6 @@ Gap LP médio (27 inst.\ $\times$ 5 sementes):
   \item \var{full}: \alert{\abGapFull\%}; os 4 passos com Wilcoxon-Holm $p<0{,}05$
 \end{itemize}
 \end{columns}
-\note{[Vinícius] Friedman rejeita a igualdade. Cada passo da cadeia melhora significativamente pelo Wilcoxon
-pareado. O maior ganho é o viés de eficiência. O BRKGA puro não supera o guloso com busca local, que roda em
-menos de 1 ms: o conhecimento do problema está no decodificador e na BL. No diagrama, full e rk\_ls ficam
-ligados, porque o Nemenyi é mais conservador.}
 \end{frame}
 
 % 12 --------------------------------------------------------------------------
@@ -68,8 +58,6 @@ ligados, porque o Nemenyi é mais conservador.}
   \item \finTempoMedio{} s por execução; teste final em \finTempoTotalH{} h
 \end{itemize}
 \end{columns}
-\note{[Vinícius] Escala log nos dois eixos. As variantes sem BL estagnam cedo; com BL continuam descendo. Nas
-instâncias grandes o orçamento acabou antes da convergência, então parte da diferença para CB é orçamento.}
 \end{frame}
 
 % 13 --------------------------------------------------------------------------
@@ -94,7 +82,4 @@ instâncias grandes o orçamento acabou antes da convergência, então parte da 
   \item \textbf{futuro}: duais LP, SWAP 2-1, ilhas, $10^6$ avaliações
 \end{itemize}
 \end{columns}
-\note{[Vinícius] Ler as limitações com honestidade: orçamento menor e menos sementes, pelo prazo. Fechar com a
-conclusão principal: perto de CB com uma fração do esforço, e o caminho para fechar a diferença são os duais LP.
-Agradecer e abrir para perguntas.}
 \end{frame}

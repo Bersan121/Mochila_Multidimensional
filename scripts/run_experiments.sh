@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Executa um experimento do plano (docs/03), UMA execução por vez (sem paralelismo),
+# Executa um experimento do plano (Seção 7 do relatório), UMA execução por vez (sem paralelismo),
 # com retomada: combinações (instancia, variant, seed) já presentes no CSV são puladas.
 #
 # uso: scripts/run_experiments.sh {validation|convergence|ablation|final}
@@ -12,7 +12,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BIN="$ROOT/build/mkp_brkga"
 DATA="$ROOT/data"
 EXP="${1:-}"
-MAX_EVALS="${MAX_EVALS:-80000}"   # docs/05_parametros_finais.md
+MAX_EVALS="${MAX_EVALS:-80000}"   # orçamento do teste final (Seção 6 do relatório)
 HEADER="instancia,m,n,alpha,idx,variant,seed,best,evals_to_best,time_to_best,total_time,total_evals,generations,feasible"
 
 case "$EXP" in validation|convergence|ablation|final) ;; *)

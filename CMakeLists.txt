@@ -12,7 +12,7 @@ set(CMAKE_CXX_FLAGS_RELEASE "-O3 -march=native")
 
 add_compile_options(-Wall -Wextra -Wpedantic)
 
-# Fontes compartilhadas entre o executável e os testes (preenchidas nas etapas 02-03).
+# Fontes compartilhadas entre o executável e os testes.
 set(MKP_LIB_SOURCES
   src/version.cpp
   src/instance.cpp

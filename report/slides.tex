@@ -1,5 +1,4 @@
 % Slides da apresentação (DCC136, Trabalho 2, Grupo 3). Sem código-fonte.
-% slides.pdf: só os slides. slides_notas.pdf (slides_notas.tex): slides + notas do apresentador.
 \documentclass[aspectratio=169,10pt]{beamer}
 \usetheme[progressbar=frametitle, numbering=fraction]{metropolis}
 \usepackage[utf8]{inputenc}
@@ -8,11 +7,9 @@
 \usepackage{booktabs,array}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta}
-\ifdefined\comnotas \setbeameroption{show notes} \fi
 \graphicspath{{fig/}}
 \input{tab/numeros.tex}
 \newcommand{\var}[1]{\texttt{#1}}
-\setbeamertemplate{note page}[plain]
 
 \title{BRKGA para a Mochila Multidimensional 0-1}
 \subtitle{DCC136 -- Inteligência Computacional -- Trabalho 2 (Grupo 3)}
@@ -24,9 +21,6 @@
 
 % 1 ---------------------------------------------------------------------------
 \maketitle
-\note{[Gustavo] Apresentar a dupla e o tema: problema da mochila multidimensional resolvido com o algoritmo
-genético de chaves aleatórias sorteado para o grupo, na versão BRKGA. O código, os dados e os resultados brutos
-estão no repositório do slide.}
 
 % 2 ---------------------------------------------------------------------------
 \begin{frame}{O problema: mochila multidimensional 0-1}
@@ -50,9 +44,6 @@ estão no repositório do slide.}
 \end{itemize}
 \textbf{Também:} portfólio de projetos (orçamento por período), carregamento de carga.
 \end{columns}
-\note{[Gustavo] Ler o modelo: cada item consome todos os recursos ao mesmo tempo. Explicar a métrica gap LP, que
-é a de Chu e Beasley: distância até o limite da relaxação linear. Exemplo de nuvem: cada recurso é uma dimensão
-da mochila.}
 \end{frame}
 
 % 3 ---------------------------------------------------------------------------
@@ -66,8 +57,6 @@ da mochila.}
   \item Estado da arte: Vasquez \& Hao (2001), Boussier et al.\ (2010), com relaxações + busca tabu; ótimos
     provados para $m = 5$.
 \end{itemize}
-\note{[Gustavo] Chu e Beasley é a referência indicada e o que comparamos. O BRKGA põe toda a parte específica do
-problema no decodificador. Existem métodos melhores que CB hoje; citamos, mas a comparação é com CB.}
 \end{frame}
 
 % 4 ---------------------------------------------------------------------------
@@ -78,9 +67,6 @@ problema no decodificador. Existem métodos melhores que CB hoje; citamos, mas a
   \item cromossomo = $n$ chaves em $[0,1)$; score $s_j = k_j\,\hat e_j^{\,\beta}$ (D2; $\beta = 0$ é o D1 puro)
   \item insere na ordem se couber $\Rightarrow$ \alert{sempre viável e maximal}: sem penalidade nem reparo
 \end{itemize}
-\note{[Gustavo] As chaves não são a solução: definem a ordem. O decodificador insere quem cabe. Por isso todo
-cromossomo vira uma solução viável, e nenhum item de fora ainda cabe. O viés de eficiência faz as chaves
-ajustarem a ordem gulosa em vez de partir do zero. No exemplo da figura, as chaves geram \{C, D, E\}, de lucro 18, que é o ótimo.}
 \end{frame}
 
 % 5 ---------------------------------------------------------------------------
@@ -96,8 +82,6 @@ ajustarem a ordem gulosa em vez de partir do zero. No exemplo da figura, as chav
         \alert{exatamente} (verificado em teste)
     \end{itemize}
 \end{itemize}
-\note{[Gustavo] A BL corrige escolhas ruins do decodificador, como um item que bloqueia outros mais lucrativos. O ajuste mantém genótipo e fenótipo coerentes:
-a melhoria passa para os filhos.}
 \end{frame}
 
 % 6 ---------------------------------------------------------------------------
@@ -106,9 +90,6 @@ a melhoria passa para os filhos.}
 \resizebox{0.92\textwidth}{!}{\input{tikz/ciclo_brkga.tex}}
 \par\medskip
 semeadura gulosa $\cdot$ reinício após $R$ gerações sem melhora $\cdot$ parada por nº de avaliações
-\note{[Gustavo] Elite copiada sem reavaliar, mutantes aleatórios e filhos do cruzamento enviesado. Duplicatas
-viram mutantes. A parada é por número de decodificações, igual para todas as variantes. Passo a palavra ao
-Vinícius.}
 \end{frame}
 
 % 7 ---------------------------------------------------------------------------
@@ -126,8 +107,6 @@ Final: $P = 200$, $p_e = 0{,}20$, \alert{$p_m = 0{,}05$}, $\rho_e = 0{,}70$, $\b
 \column{0.48\textwidth}
 \includegraphics[width=\linewidth]{tuning_pls.png}
 \end{columns}
-\note{[Vinícius] Sem R, calibramos em sequência. Só $p_m$ mudou: 0,05 foi melhor em todas as linhas da grade.
-$p_{ls}$ é o parâmetro de maior efeito: sem BL o gap piora muito; com 0,3 melhora pouco e dobra o tempo.}
 \end{frame}
 
 % 8 ---------------------------------------------------------------------------
@@ -154,8 +133,6 @@ $p_{ls}$ é o parâmetro de maior efeito: sem BL o gap piora muito; com 0,3 melh
 \var{full} & + ajuste, reinício, dupl. \\
 \end{tabular}
 \end{columns}
-\note{[Vinícius] Mesmo orçamento e mesmas sementes para todas as variantes. A professora sugeriu 30 sementes;
-mantivemos 10 pelo prazo. O orçamento é 12,5 vezes menor que o de CB: isso entra na discussão.}
 \end{frame}
 
 \input{slides_resultados.tex}

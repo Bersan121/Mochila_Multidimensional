@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Confere data/reference.csv contra a tabela da seção 5 de docs/01 (gap LP de Chu & Beasley)."""
+"""Confere data/reference.csv contra os gaps LP médios publicados por Chu & Beasley (1998)."""
 import sys
 from pathlib import Path
 

@@ -1,5 +1,5 @@
 #pragma once
-// Núcleo do BRKGA (docs/02, seções 6-9) com componentes ligáveis por parâmetro.
+// Núcleo do BRKGA (Seção 4 do relatório) com componentes ligáveis por parâmetro.
 #include <cstdint>
 #include <iosfwd>
 #include <limits>
@@ -12,7 +12,7 @@
 
 namespace mkp {
 
-// Padrões = parâmetros calibrados da variante full (docs/05_parametros_finais.md).
+// Padrões = parâmetros calibrados da variante full (Seção 6 do relatório).
 // As outras variantes partem destes valores e só desligam componentes.
 struct BrkgaParams {
     int P = 200;            // tamanho da população

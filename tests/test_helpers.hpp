@@ -11,7 +11,7 @@ namespace mkptest {
 
 inline std::string data_path(const std::string& file) { return std::string(MKP_SOURCE_DIR) + "/data/" + file; }
 
-// Exemplo de 5 itens e 2 recursos (CPU, RAM) de docs/01, seção 1.
+// Exemplo de 5 itens e 2 recursos (CPU, RAM) da Seção 2.2 do relatório.
 inline mkp::Instance example5() {
     return mkp::make_instance("exemplo5", {10, 7, 8, 4, 6},
                               {{4, 2, 3, 1, 3},   // CPU

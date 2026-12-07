@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Análise dos experimentos (docs/03, seções 7-9).
+"""Análise dos experimentos (Seções 7 e 8 do relatório).
 
 Lê results/{validation,ablation,convergence,final}.csv, results/conv/*.csv e data/reference.csv.
 Gera tabelas em report/tab/ (CSV, Markdown e LaTeX) e figuras em report/fig/ (PNG 300 dpi e PDF).
@@ -37,7 +37,7 @@ plt.rcParams.update({
     "axes.spines.top": False, "axes.spines.right": False, "legend.frameon": False, "lines.linewidth": 2,
 })
 
-STATS = {}  # números-chave para achados.md / relatório
+STATS = {}  # números-chave do relatório (tab/estatisticas.json e tab/numeros.tex)
 
 
 # ---------------------------------------------------------------- utilidades

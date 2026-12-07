@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Calibração sequencial um-fator-por-vez do BRKGA (docs/03, seção 4, opção B).
+"""Calibração sequencial um-fator-por-vez do BRKGA (Seção 6 do relatório).
 
 Ordem: beta -> P -> (pe, pm) -> rhoe -> p_ls -> R. Cada passo parte da melhor
 configuração dos passos anteriores. Uma execução por vez (sem paralelismo), com
 retomada: combinações (configuração, instância, semente) já gravadas em
 results/tuning.csv são puladas.
 
-Regra de escolha (docs/03 §4.6): o valor de menor gap LP médio substitui o
+Regra de escolha: o valor de menor gap LP médio substitui o
 valor inicial (recomendado pela literatura) só se o teste de Wilcoxon pareado
 sobre os gaps médios por instância (27 pares) der p < 0,05; senão é empate e o
 valor inicial é mantido. O desvio-padrão entre sementes é registrado como
@@ -32,10 +32,10 @@ DECISIONS = ROOT / "tuning" / "decisions.json"
 SEEDS = [101, 102]
 IDX = [9, 19, 29]
 FILES = [f"mknapcb{k}" for k in range(1, 10)]
-MAX_EVALS = 40000  # metade do max_evals do teste final (80 000), logs/resumo_03.md
-COST_US = 46.9     # custo médio por avaliação medido na etapa 03 (full)
+MAX_EVALS = 40000  # metade do max_evals do teste final (80 000)
+COST_US = 46.9     # custo médio por avaliação medido nesta máquina (variante full)
 
-# Valores iniciais (docs/02 §10). São o ponto de partida e a referência da literatura.
+# Valores iniciais. São o ponto de partida e a referência da literatura.
 INITIAL = {"P": 200, "pe": 0.20, "pm": 0.15, "rhoe": 0.70, "beta": 1.0, "pls": 0.10, "restart": 200}
 STEPS = [
     ("beta", [{"beta": v} for v in (0.0, 0.5, 1.0, 2.0)]),

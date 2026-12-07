@@ -21,11 +21,11 @@ public:
     // Decodifica as n chaves em out (que é zerada antes). Não aloca memória.
     void decode(const double* keys, Solution& out);
 
-    // Ajuste lamarckiano (docs/02, seção 6): reescreve as chaves para que
+    // Ajuste lamarckiano (Seção 4.4 do relatório): reescreve as chaves para que
     // decodificá-las reproduza x'. Pré-condição: x' viável e maximal.
     void adjust(double* keys, const Solution& target);
 
-    // Chaves que reproduzem o guloso por eficiência (semeadura, docs/02 seção 8).
+    // Chaves que reproduzem o guloso por eficiência (semeadura, Seção 4.6 do relatório).
     void greedy_keys(double* keys) const;
 
 private:

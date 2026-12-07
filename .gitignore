@@ -3,8 +3,7 @@ build/
 
 # Saídas temporárias dos experimentos. results/conv/ (36 logs, ~150 KB) É versionado:
 # scripts/analyze.py precisa dele para regenerar as figuras de convergência.
-logs/*
-!logs/resumo_03.md
+logs/
 .runner/
 tuning/log.txt
 
@@ -32,9 +31,12 @@ data/*.part
 *.vrb
 report/build.log
 
-# Arquivos de contexto do Claude Code
+# Arquivos de contexto locais
 CLAUDE.md
 CLAUDE.local.md
 .claude/
 
 prompts/
+docs/
+ENTREGA.md
+report/achados.md

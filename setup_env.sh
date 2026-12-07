@@ -26,12 +26,12 @@ check() {
   if command -v latexmk >/dev/null; then echo "[ok]    latexmk"
   else echo "[aviso] latexmk ausente (só necessário para relatório e slides)"; fi
   if [ -f report/template_sbc/sbc-template.sty ]; then echo "[ok]    modelo SBC em report/template_sbc/"
-  else echo "[aviso] modelo SBC ausente em report/template_sbc/ (necessário na etapa 07)"; fi
+  else echo "[aviso] modelo SBC ausente em report/template_sbc/ (necessário para compilar o relatório)"; fi
   if command -v tmux >/dev/null; then echo "[ok]    tmux"
   else echo "[aviso] tmux ausente (opcional: sudo apt install tmux)"; fi
   if command -v Rscript >/dev/null && Rscript -e 'library(irace)' >/dev/null 2>&1; then
     echo "[info]  irace disponível"
-  else echo "[info]  irace indisponível: calibração sequencial (opção B)"; fi
+  else echo "[info]  irace indisponível: calibração sequencial"; fi
 
   if [ "$ok" = 1 ]; then echo "Ambiente OK."; return 0
   else echo "Ambiente incompleto."; return 1; fi
@@ -45,6 +45,11 @@ if [ ! -x .venv/bin/python ]; then
   "$PYTHON" -m venv .venv || { echo "Falha ao criar a .venv"; exit 1; }
 fi
 .venv/bin/python -m pip install --upgrade pip >/dev/null || exit 1
-echo "Instalando: $PY_PKGS"
-.venv/bin/python -m pip install $PY_PKGS || { echo "Falha ao instalar pacotes"; exit 1; }
+if [ -f requirements.txt ]; then
+  echo "Instalando as versões fixadas em requirements.txt"
+  .venv/bin/python -m pip install -r requirements.txt || { echo "Falha ao instalar pacotes"; exit 1; }
+else
+  echo "Instalando: $PY_PKGS"
+  .venv/bin/python -m pip install $PY_PKGS || { echo "Falha ao instalar pacotes"; exit 1; }
+fi
 check

@@ -82,8 +82,8 @@ bool to_bool(const std::string& opt, const std::string& v) {
     die("valor 0/1 inválido para " + opt + ": " + v);
 }
 
-// Padrões de cada variante (docs/02, seção 13). Os parâmetros numéricos
-// (P, pe, pm, rhoe, β, p_ls, R) são os calibrados de docs/05_parametros_finais.md
+// Padrões de cada variante (Tabela 4 do relatório). Os parâmetros numéricos
+// (P, pe, pm, rhoe, β, p_ls, R) são os calibrados (Seção 6 do relatório)
 // (padrões de BrkgaParams); as variantes só desligam componentes.
 void apply_variant(const std::string& v, mkp::BrkgaParams& p) {
     p = mkp::BrkgaParams{};

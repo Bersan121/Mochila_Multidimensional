@@ -17,14 +17,20 @@ de `mkcbres.txt`; a métrica principal é o gap para a relaxação LP.
 ## Dependências
 
 - `g++` ≥ 9 (C++17);
+- Python ≥ 3.10 com o módulo `venv` (no Ubuntu: `sudo apt install python3-venv`);
 - `./setup_env.sh`: cria a `.venv` com o `cmake` e as bibliotecas Python
-  (pandas, scipy, matplotlib, scikit-posthocs). `./setup_env.sh --check` só confere.
+  (pandas, scipy, matplotlib, scikit-posthocs) nas versões de `requirements.txt`, as mesmas usadas nos
+  experimentos. `./setup_env.sh --check` só confere.
+
+A pasta `.venv` **não** está no repositório (é local e depende da máquina): depois de clonar, rode
+`./setup_env.sh` uma vez para criá-la. Todos os comandos abaixo usam `.venv/bin/python` e `.venv/bin/cmake`; quem
+já tiver cmake ≥ 3.16 e as bibliotecas no sistema pode usar `cmake` e `python3` no lugar.
 - `curl` ou `wget` para baixar as instâncias.
 
 ## Compilar
 
 ```bash
-./setup_env.sh                       # uma vez
+./setup_env.sh                       # uma vez, após clonar: cria a .venv
 .venv/bin/cmake -B build -DCMAKE_BUILD_TYPE=Release
 .venv/bin/cmake --build build
 ./build/mkp_tests                    # testes de unidade
@@ -85,7 +91,7 @@ Testes: `./build/mkp_tests` ou, para incluir o teste de reprodutibilidade pela C
 
 ## Reproduzir os experimentos e a análise
 
-Tudo roda em sequência (uma execução por vez). Parâmetros finais e justificativas: `docs/05_parametros_finais.md`.
+Tudo roda em sequência (uma execução por vez). Parâmetros finais e justificativas: Seção 6 do relatório (`report/relatorio.pdf`).
 
 ```bash
 .venv/bin/python scripts/tune.py                 # calibração (~30 min) -> results/tuning.csv, tuning/decisions.json
@@ -96,7 +102,7 @@ for e in validation convergence ablation final; do
     .venv/bin/python scripts/check_experiment.py $e
 done
 .venv/bin/python scripts/analyze.py              # report/tab/ e report/fig/
-cd report && latexmk -pdf relatorio.tex && latexmk -pdf slides.tex && latexmk -pdf slides_notas.tex
+cd report && latexmk -pdf relatorio.tex && latexmk -pdf slides.tex
 ```
 
 O script de experimentos pula as combinações (instância, variante, semente) que já estão no CSV, então pode ser
@@ -111,6 +117,5 @@ scripts/    download, conversão de referência, experimentos e análise
 data/       instâncias da OR-Library e reference.csv
 results/    CSVs brutos dos experimentos, logs de convergência e ambiente.txt
 tuning/     decisões da calibração
-docs/       especificação do projeto e parâmetros finais
 report/     relatório (modelo SBC), slides, tabelas (tab/) e figuras (fig/)
 ```

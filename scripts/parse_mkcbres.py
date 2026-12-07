@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Mapeamento da seção 3 de docs/01_problema_e_instancias.md.
+# Mapeamento arquivo mknapcbK -> (m, n) das instâncias de Chu & Beasley.
 FILE_OF = {
     (5, 100): "mknapcb1", (5, 250): "mknapcb2", (5, 500): "mknapcb3",
     (10, 100): "mknapcb4", (10, 250): "mknapcb5", (10, 500): "mknapcb6",
