@@ -1,0 +1,337 @@
+{
+  "final": {
+    "P": 200,
+    "pe": 0.2,
+    "pm": 0.05,
+    "rhoe": 0.7,
+    "beta": 1.0,
+    "pls": 0.1,
+    "restart": 200
+  },
+  "passos": [
+    {
+      "passo": "beta",
+      "escolhido": {
+        "beta": 1.0
+      },
+      "regra": "empate com o valor inicial (Wilcoxon p = 0.18 >= 0.05)",
+      "valores": [
+        {
+          "valor": {
+            "beta": 0.0
+          },
+          "gap_medio": 0.6591135420904662,
+          "dp_sementes": 0.0491987206150553,
+          "tempo_medio": 1.806908888888889,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": 0.9611595909257591
+        },
+        {
+          "valor": {
+            "beta": 0.5
+          },
+          "gap_medio": 0.6403864755681268,
+          "dp_sementes": 0.03604389148061818,
+          "tempo_medio": 1.7472861296296296,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": 0.1789561131984324
+        },
+        {
+          "valor": {
+            "beta": 1.0
+          },
+          "gap_medio": 0.649896275509082,
+          "dp_sementes": 0.06361319468458139,
+          "tempo_medio": 1.7150970370370373,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": null
+        },
+        {
+          "valor": {
+            "beta": 2.0
+          },
+          "gap_medio": 0.6534969747696876,
+          "dp_sementes": 0.047527117740706545,
+          "tempo_medio": 1.6666599444444443,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": 0.26272224684071965
+        }
+      ]
+    },
+    {
+      "passo": "P",
+      "escolhido": {
+        "P": 200
+      },
+      "regra": "empate com o valor inicial (Wilcoxon p = 0.17 >= 0.05)",
+      "valores": [
+        {
+          "valor": {
+            "P": 100
+          },
+          "gap_medio": 0.6360180581835652,
+          "dp_sementes": 0.03861365123049758,
+          "tempo_medio": 1.6999796111111114,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": 0.16977498788033196
+        },
+        {
+          "valor": {
+            "P": 200
+          },
+          "gap_medio": 0.649896275509082,
+          "dp_sementes": 0.06361319468458139,
+          "tempo_medio": 1.7150970370370373,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": null
+        },
+        {
+          "valor": {
+            "P": 400
+          },
+          "gap_medio": 0.6714624562835423,
+          "dp_sementes": 0.06251039084907688,
+          "tempo_medio": 1.7305033148148146,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": 0.04951016737334315
+        }
+      ]
+    },
+    {
+      "passo": "pe_pm",
+      "escolhido": {
+        "pe": 0.2,
+        "pm": 0.05
+      },
+      "regra": "menor gap médio e melhor que o inicial (Wilcoxon p = 0.0064)",
+      "valores": [
+        {
+          "valor": {
+            "pe": 0.1,
+            "pm": 0.05
+          },
+          "gap_medio": 0.637823314346241,
+          "dp_sementes": 0.03496567099017019,
+          "tempo_medio": 1.550875018518518,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": 0.1474161990774467
+        },
+        {
+          "valor": {
+            "pe": 0.1,
+            "pm": 0.15
+          },
+          "gap_medio": 0.6447891675645644,
+          "dp_sementes": 0.04865130704546646,
+          "tempo_medio": 1.6920794814814815,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": 0.12086271883780898
+        },
+        {
+          "valor": {
+            "pe": 0.1,
+            "pm": 0.2
+          },
+          "gap_medio": 0.6531562638831474,
+          "dp_sementes": 0.0454756165397384,
+          "tempo_medio": 1.736572388888889,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": 0.0011156286211977205
+        },
+        {
+          "valor": {
+            "pe": 0.2,
+            "pm": 0.05
+          },
+          "gap_medio": 0.6227339558839887,
+          "dp_sementes": 0.03473913542016205,
+          "tempo_medio": 1.5591333518518522,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": null
+        },
+        {
+          "valor": {
+            "pe": 0.2,
+            "pm": 0.15
+          },
+          "gap_medio": 0.649896275509082,
+          "dp_sementes": 0.06361319468458139,
+          "tempo_medio": 1.7150970370370373,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": 0.0064246026289671515
+        },
+        {
+          "valor": {
+            "pe": 0.2,
+            "pm": 0.2
+          },
+          "gap_medio": 0.6757613582734443,
+          "dp_sementes": 0.03343620264341146,
+          "tempo_medio": 1.7926415185185187,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": 0.002960796538927597
+        },
+        {
+          "valor": {
+            "pe": 0.25,
+            "pm": 0.05
+          },
+          "gap_medio": 0.6368160578449944,
+          "dp_sementes": 0.06741891691937195,
+          "tempo_medio": 1.5632208333333333,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": 0.6378178967698778
+        },
+        {
+          "valor": {
+            "pe": 0.25,
+            "pm": 0.15
+          },
+          "gap_medio": 0.6501747890779751,
+          "dp_sementes": 0.0694055023787376,
+          "tempo_medio": 1.738165648148148,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": 0.05558365877076873
+        },
+        {
+          "valor": {
+            "pe": 0.25,
+            "pm": 0.2
+          },
+          "gap_medio": 0.659824930465062,
+          "dp_sementes": 0.057919508066486845,
+          "tempo_medio": 1.8028929444444444,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": 0.0011624285733496413
+        }
+      ]
+    },
+    {
+      "passo": "rhoe",
+      "escolhido": {
+        "rhoe": 0.7
+      },
+      "regra": "menor gap médio (é o valor inicial)",
+      "valores": [
+        {
+          "valor": {
+            "rhoe": 0.6
+          },
+          "gap_medio": 0.6350308982213113,
+          "dp_sementes": 0.03144688555238778,
+          "tempo_medio": 1.5840726296296295,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": 0.7331868995612068
+        },
+        {
+          "valor": {
+            "rhoe": 0.7
+          },
+          "gap_medio": 0.6227339558839887,
+          "dp_sementes": 0.03473913542016205,
+          "tempo_medio": 1.5591333518518522,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": null
+        },
+        {
+          "valor": {
+            "rhoe": 0.8
+          },
+          "gap_medio": 0.6400021194253576,
+          "dp_sementes": 0.058154996347622175,
+          "tempo_medio": 1.555759777777778,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": 0.5502919421280152
+        }
+      ]
+    },
+    {
+      "passo": "pls",
+      "escolhido": {
+        "pls": 0.1
+      },
+      "regra": "empate com o valor inicial (Wilcoxon p = 0.14 >= 0.05)",
+      "valores": [
+        {
+          "valor": {
+            "pls": 0.0
+          },
+          "gap_medio": 0.7702707985687022,
+          "dp_sementes": 0.13143412189733392,
+          "tempo_medio": 0.6116373518518516,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": 1.821529714896801e-05
+        },
+        {
+          "valor": {
+            "pls": 0.05
+          },
+          "gap_medio": 0.656272121222081,
+          "dp_sementes": 0.04915422181071869,
+          "tempo_medio": 1.1056652037037038,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": 0.04785751139622271
+        },
+        {
+          "valor": {
+            "pls": 0.1
+          },
+          "gap_medio": 0.6227339558839887,
+          "dp_sementes": 0.03473913542016205,
+          "tempo_medio": 1.5591333518518522,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": null
+        },
+        {
+          "valor": {
+            "pls": 0.3
+          },
+          "gap_medio": 0.6086928345536644,
+          "dp_sementes": 0.04411853019483404,
+          "tempo_medio": 3.3746199814814815,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": 0.13535690010210896
+        }
+      ]
+    },
+    {
+      "passo": "restart",
+      "escolhido": {
+        "restart": 200
+      },
+      "regra": "menor gap médio (é o valor inicial)",
+      "valores": [
+        {
+          "valor": {
+            "restart": 100
+          },
+          "gap_medio": 0.6292975746628343,
+          "dp_sementes": 0.05085819688598525,
+          "tempo_medio": 1.5633214074074073,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": 0.39802471950693785
+        },
+        {
+          "valor": {
+            "restart": 200
+          },
+          "gap_medio": 0.6227339558839887,
+          "dp_sementes": 0.03473913542016205,
+          "tempo_medio": 1.5591333518518522,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": null
+        },
+        {
+          "valor": {
+            "restart": 0
+          },
+          "gap_medio": 0.6227339558839887,
+          "dp_sementes": 0.03473913542016205,
+          "tempo_medio": 1.5574461666666666,
+          "execucoes": 54,
+          "p_wilcoxon_vs_escolhido": 1.0
+        }
+      ]
+    }
+  ]
+}

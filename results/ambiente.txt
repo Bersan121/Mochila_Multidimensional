@@ -1,0 +1,11 @@
+data: 2026-12-07 01:32:44 -0300
+cpu: 12th Gen Intel(R) Core(TM) i5-12450H
+threads: 12 (execução sequencial: uma execução por vez)
+ram: 15Gi
+sistema: Pop!_OS 24.04 LTS, kernel 7.2.15-76070215-generic
+compilador: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+cmake: cmake version 4.5.1
+build: Release, flags: -std=c++17 -O3 -march=native
+python: Python 3.12.3
+sha256 dos fontes (sha256sum src/* | sha256sum): 44a95159c0a9bd15ffb928ffabcbe8853d54e247ddacd0a2aa5d6774adc21413
+mkp_brkga: mkp_brkga 0.1.0
