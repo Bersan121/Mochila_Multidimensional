@@ -1,0 +1,27 @@
+% Ciclo de uma geração do BRKGA (coordenadas explícitas, em cm).
+\begin{tikzpicture}[font=\small, >=Stealth,
+  blk/.style={draw=black!60, anchor=north west, align=center, inner sep=2pt, text width=27mm},
+  etapa/.style={draw=black!60, rounded corners=3pt, align=center, inner sep=4pt, fill=black!3}]
+  % Geração t
+  \node[font=\bfseries] at (1.5,0.45) {geração $t$ (ordenada)};
+  \node[blk, fill=blue!15, minimum height=10mm] (e) at (0,0) {elite\\ $\lceil p_e P\rceil$ melhores};
+  \node[blk, fill=black!5, minimum height=30mm] (ne) at (0,-1) {não elite};
+  % Geração t+1
+  \node[font=\bfseries] at (11.5,0.45) {geração $t+1$};
+  \node[blk, fill=blue!15, minimum height=10mm] (e2) at (10,0) {elite copiada};
+  \node[blk, fill=orange!20, minimum height=20mm] (c2) at (10,-1) {filhos do\\ cruzamento\\ enviesado};
+  \node[blk, fill=green!15, minimum height=10mm] (m2) at (10,-3) {mutantes\\ $\lceil p_m P\rceil$};
+  % Operadores
+  \draw[->, thick, blue!60!black] (3,-0.5) -- (10,-0.5) node[midway, above, font=\scriptsize] {cópia, sem reavaliar};
+  \node[etapa, text width=40mm] (x) at (6.5,-2.0) {1 pai elite + 1 não elite,\\ sorteados; cada gene vem\\ do pai elite com prob.\ $\rho_e$};
+  \draw[->, thick] (3,-0.8) to[out=0, in=150] (x.north west);
+  \draw[->, thick] (3,-2.3) -- (x.west);
+  \draw[->, thick, orange!70!black] (x.east) -- (10,-2.0);
+  \node[etapa, fill=green!8, text width=40mm] (r) at (6.5,-3.5) {chaves aleatórias novas};
+  \draw[->, thick, green!50!black] (r.east) -- (10,-3.5);
+  % Avaliação dos novos indivíduos
+  \node[etapa, fill=yellow!15, text width=125mm] (dec) at (6.5,-5.0)
+    {cada novo indivíduo: decodifica $\to$ BL com prob.\ $p_{ls}$ (e sempre no novo melhor global)
+     $\to$ ajuste lamarckiano das chaves $\to$ se repete outra solução, vira mutante};
+  \draw[->, dashed, black!60] (11.35,-4) -- (11.35,-4.55);
+\end{tikzpicture}

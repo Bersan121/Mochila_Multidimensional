@@ -1,0 +1,190 @@
+% Slides da apresentação (DCC136, Trabalho 2, Grupo 3). Sem código-fonte.
+% slides.pdf: só os slides. slides_notas.pdf (slides_notas.tex): slides + notas do apresentador.
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme[progressbar=frametitle, numbering=fraction]{metropolis}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\ifdefined\comnotas \setbeameroption{show notes} \fi
+\graphicspath{{fig/}}
+\input{tab/numeros.tex}
+\newcommand{\var}[1]{\texttt{#1}}
+\setbeamertemplate{note page}[plain]
+
+\title{BRKGA para a Mochila Multidimensional 0-1}
+\subtitle{DCC136 -- Inteligência Computacional -- Trabalho 2 (Grupo 3)}
+\author{Gustavo Bersan \and Vinícius Latini}
+\institute{UFJF -- \url{https://github.com/Bersan121/Mochila_Multidimensional}}
+\date{07/12/2026}
+
+\begin{document}
+
+% 1 ---------------------------------------------------------------------------
+\maketitle
+\note{[Gustavo] Apresentar a dupla e o tema: problema da mochila multidimensional resolvido com o algoritmo
+genético de chaves aleatórias sorteado para o grupo, na versão BRKGA. O código, os dados e os resultados brutos
+estão no repositório do slide.}
+
+% 2 ---------------------------------------------------------------------------
+\begin{frame}{O problema: mochila multidimensional 0-1}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\[
+\max \sum_{j} p_j x_j \quad \text{s.a.}\quad \sum_j w_{ij} x_j \le b_i,\; i=1..m
+\]
+\[ x_j \in \{0,1\} \]
+\begin{itemize}
+  \item $n$ itens, $m$ recursos ao mesmo tempo
+  \item NP-difícil (forte, para $m$ variável); $2^n$ soluções
+  \item relaxação LP $\Rightarrow$ limite superior; qualidade = \alert{gap LP}
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Aplicação: nuvem}
+\begin{itemize}
+  \item itens = máquinas virtuais candidatas
+  \item recursos = CPU, RAM, disco, banda do servidor
+  \item lucro = receita ou prioridade
+\end{itemize}
+\textbf{Também:} portfólio de projetos (orçamento por período), carregamento de carga.
+\end{columns}
+\note{[Gustavo] Ler o modelo: cada item consome todos os recursos ao mesmo tempo. Explicar a métrica gap LP, que
+é a de Chu e Beasley: distância até o limite da relaxação linear. Exemplo de nuvem: cada recurso é uma dimensão
+da mochila.}
+\end{frame}
+
+% 3 ---------------------------------------------------------------------------
+\begin{frame}{Exemplo: o guloso não basta}
+\begin{columns}[c]
+\column{0.5\textwidth}
+\centering
+\begin{tabular}{lccccc}
+\toprule
+Item & A & B & C & D & E \\
+\midrule
+Lucro & 10 & 7 & 8 & 4 & 6 \\
+CPU (cap.\ 7) & 4 & 2 & 3 & 1 & 3 \\
+RAM (cap.\ 6) & 2 & 3 & 3 & 2 & 1 \\
+\midrule
+Eficiência & 11,1 & 8,9 & 8,6 & 8,4 & 10,1 \\
+\bottomrule
+\end{tabular}
+\column{0.46\textwidth}
+\begin{itemize}
+  \item guloso por eficiência: A, E $\Rightarrow$ CPU esgotada, \alert{lucro 16}
+  \item ótimo: \{A, C\} ou \{C, D, E\}, \alert{lucro 18}
+  \item a busca local chega a 18 em 2 trocas
+\end{itemize}
+\end{columns}
+\note{[Gustavo] O guloso ordena pela eficiência (lucro sobre consumo normalizado) e pega A e E, que esgotam a CPU.
+O ótimo é 18. Uma heurística razoável erra 11\%. Conferimos o ótimo por enumeração nos testes.}
+\end{frame}
+
+% 4 ---------------------------------------------------------------------------
+\begin{frame}{Literatura}
+\begin{itemize}
+  \item \textbf{Chu \& Beasley (1998)}: AG binário, reparo DROP/ADD guiado por duais LP, $10^6$ filhos.
+    Criaram as \alert{270 instâncias} de referência; gap LP médio \alert{\finGapCB\%} $\Rightarrow$ nosso comparador.
+  \item \textbf{Bean (1994)}: chaves aleatórias; um decodificador transforma reais em solução válida.
+  \item \textbf{Gonçalves \& Resende (2011)}: BRKGA; cruzamento sempre elite $\times$ não elite, favorecendo o
+    pai elite.
+  \item Estado da arte: Vasquez \& Hao (2001), Boussier et al.\ (2010), com relaxações + busca tabu; ótimos
+    provados para $m = 5$.
+\end{itemize}
+\note{[Gustavo] Chu e Beasley é a referência indicada e o que comparamos. O BRKGA põe toda a parte específica do
+problema no decodificador. Existem métodos melhores que CB hoje; citamos, mas a comparação é com CB.}
+\end{frame}
+
+% 5 ---------------------------------------------------------------------------
+\begin{frame}{Representação e decodificador}
+\centering
+\resizebox{0.85\textwidth}{!}{\input{tikz/decodificador.tex}}
+\begin{itemize}
+  \item cromossomo = $n$ chaves em $[0,1)$; score $s_j = k_j\,\hat e_j^{\,\beta}$ (D2; $\beta = 0$ é o D1 puro)
+  \item insere na ordem se couber $\Rightarrow$ \alert{sempre viável e maximal}: sem penalidade nem reparo
+\end{itemize}
+\note{[Gustavo] As chaves não são a solução: definem a ordem. O decodificador insere quem cabe. Por isso todo
+cromossomo vira uma solução viável, e nenhum item de fora ainda cabe. O viés de eficiência faz as chaves
+ajustarem a ordem gulosa em vez de partir do zero. Neste exemplo as chaves geram o ótimo 18.}
+\end{frame}
+
+% 6 ---------------------------------------------------------------------------
+\begin{frame}{Busca local e ajuste lamarckiano}
+\begin{itemize}
+  \item \textbf{ADD}: insere qualquer item de fora que caiba
+  \item \textbf{SWAP 1-1}: troca um de dentro por um de fora de lucro maior, se couber; depois ADD
+  \item primeira melhora, testes em $O(m)$; aplicada com prob.\ $p_{ls}$ e sempre no novo melhor global
+  \item \textbf{ajuste lamarckiano}: reescreve as chaves para codificar a solução melhorada
+    \begin{itemize}
+      \item escolhidos primeiro, os demais depois, mantendo a ordem relativa
+      \item como a BL termina em ADD (solução maximal), decodificar as novas chaves reproduz a solução
+        \alert{exatamente} (verificado em teste)
+    \end{itemize}
+\end{itemize}
+\note{[Gustavo] A BL corrige o erro do guloso visto no exemplo. O ajuste mantém genótipo e fenótipo coerentes:
+a melhoria passa para os filhos.}
+\end{frame}
+
+% 7 ---------------------------------------------------------------------------
+\begin{frame}{Uma geração do BRKGA}
+\centering
+\resizebox{0.92\textwidth}{!}{\input{tikz/ciclo_brkga.tex}}
+\par\medskip
+semeadura gulosa $\cdot$ reinício após $R$ gerações sem melhora $\cdot$ parada por nº de avaliações
+\note{[Gustavo] Elite copiada sem reavaliar, mutantes aleatórios e filhos do cruzamento enviesado. Duplicatas
+viram mutantes. A parada é por número de decodificações, igual para todas as variantes. Passo a palavra ao
+Vinícius.}
+\end{frame}
+
+% 8 ---------------------------------------------------------------------------
+\begin{frame}{Parâmetros: calibração sequencial}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{itemize}
+  \item um fator por vez: $\beta \to P \to (p_e,p_m) \to \rho_e \to p_{ls} \to R$
+  \item 27 instâncias (idx 9, 19, 29), sementes 101--102, 40\,000 avaliações
+  \item troca o valor inicial só se Wilcoxon pareado $p < 0{,}05$
+  \item \calExec{} execuções, \calHoras{} h
+\end{itemize}
+\small
+Final: $P = 200$, $p_e = 0{,}20$, \alert{$p_m = 0{,}05$}, $\rho_e = 0{,}70$, $\beta = 1$, $p_{ls} = 0{,}10$, $R = 200$
+\column{0.48\textwidth}
+\includegraphics[width=\linewidth]{tuning_pls.png}
+\end{columns}
+\note{[Vinícius] Sem R, calibramos em sequência. Só $p_m$ mudou: 0,05 foi melhor em todas as linhas da grade.
+$p_{ls}$ é o parâmetro de maior efeito: sem BL o gap piora muito; com 0,3 melhora pouco e dobra o tempo.}
+\end{frame}
+
+% 9 ---------------------------------------------------------------------------
+\begin{frame}{Projeto experimental}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{itemize}
+  \item 270 instâncias CB: $m \in \{5,10,30\}$, $n \in \{100,250,500\}$, $\alpha \in \{0{,}25;0{,}5;0{,}75\}$
+  \item \textbf{teste final}: 270 $\times$ 10 sementes (\finExec{} execuções)
+  \item \textbf{orçamento}: 80\,000 avaliações \\ (CB: $10^6$, \alert{12,5$\times$ mais})
+  \item validação: \texttt{mknap1}, ótimo conhecido
+  \item tudo sequencial; i5-12450H
+\end{itemize}
+\column{0.45\textwidth}
+\textbf{Ablação} (27 inst.\ $\times$ 5 sementes)\\[1mm]
+\small
+\begin{tabular}{ll}
+\var{greedy} & guloso \\
+\var{greedy\_ls} & + BL \\
+\var{rk\_pure} & BRKGA D1 \\
+\var{rk\_bias} & + D2 \\
+\var{rk\_seed} & + semeadura \\
+\var{rk\_ls} & + BL \\
+\var{full} & + ajuste, reinício, dupl. \\
+\end{tabular}
+\end{columns}
+\note{[Vinícius] Mesmo orçamento e mesmas sementes para todas as variantes. A professora sugeriu 30 sementes;
+mantivemos 10 pelo prazo. O orçamento é 12,5 vezes menor que o de CB: isso entra na discussão.}
+\end{frame}
+
+\input{slides_resultados.tex}
+
+\end{document}

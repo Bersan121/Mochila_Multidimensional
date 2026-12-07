@@ -1,0 +1,25 @@
+% Chaves -> ordem -> mochila: exemplo de 5 itens (Seção 2.2), decodificador D2 com beta = 1.
+% Números conferidos por script (score = k_j * ê_j; capacidades CPU 7, RAM 6).
+\begin{tikzpicture}[font=\small, >=stealth,
+  box/.style={draw=black!60, rounded corners=2pt, minimum width=11mm, minimum height=6mm, inner sep=1pt},
+  sel/.style={box, fill=blue!12, draw=blue!70!black},
+  rej/.style={box, fill=black!4, draw=black!35, text=black!55}]
+  \node[anchor=east] at (0.2,3.0) {chave $k_j$};
+  \node[anchor=east] at (0.2,2.2) {$\hat e_j$};
+  \node[anchor=east] at (0.2,1.4) {$s_j = k_j\,\hat e_j$};
+  \foreach \it/\k/\e/\s [count=\i] in {A/0{,}20/1{,}00/0{,}20, B/0{,}30/0{,}81/0{,}24, C/0{,}90/0{,}78/0{,}70,
+                                       D/0{,}80/0{,}76/0{,}61, E/0{,}70/0{,}91/0{,}64} {
+    \node[font=\bfseries] at (\i*1.35,3.6) {\it};
+    \node[box] (k\i) at (\i*1.35,3.0) {\k};
+    \node[box] at (\i*1.35,2.2) {\e};
+    \node[box] (s\i) at (\i*1.35,1.4) {\s};
+  }
+  \draw[->, thick, black!50] (4.05,0.95) -- (4.05,0.45) node[midway, right, font=\scriptsize] {ordena $s_j$ decrescente e insere se couber};
+  \node[anchor=east] at (0.2,0.0) {ordem};
+  \foreach \it/\st/\ld [count=\i] in {C/sel/{3, 3}, E/sel/{6, 4}, D/sel/{7, 6}, B/rej/{não cabe}, A/rej/{não cabe}} {
+    \node[\st] at (\i*1.35,0.0) {\it};
+    \node[font=\scriptsize, text=black!65] at (\i*1.35,-0.5) {\ld};
+  }
+  \node[anchor=east, font=\scriptsize, text=black!65] at (0.2,-0.5) {(CPU, RAM)};
+  \node[anchor=west] at (7.4,0.0) {$\Rightarrow$ \{C, D, E\}, lucro 18};
+\end{tikzpicture}

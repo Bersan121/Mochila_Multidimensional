@@ -1,0 +1,4 @@
+# O modelo SBC (sbc-template.sty, sbc.bst) fica em template_sbc/.
+$ENV{'TEXINPUTS'} = './template_sbc//:' . ($ENV{'TEXINPUTS'} // '');
+$ENV{'BSTINPUTS'} = './template_sbc//:' . ($ENV{'BSTINPUTS'} // '');
+$pdf_mode = 1;

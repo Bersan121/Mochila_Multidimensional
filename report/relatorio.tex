@@ -1,0 +1,451 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx,url}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,longtable,array,multirow}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[linesnumbered,ruled,vlined,portuguese]{algorithm2e}
+\usepackage{subcaption}
+\usepackage{xcolor}
+
+\graphicspath{{fig/}}
+\sloppy
+
+% Números citados no texto: gerados por scripts/analyze.py.
+\usepackage{adjustbox}
+\usepackage[section]{placeins}
+\input{tab/numeros.tex}
+
+\newcommand{\repo}{\url{https://github.com/Bersan121/Mochila_Multidimensional}}
+\newcommand{\var}[1]{\texttt{#1}}
+
+\title{Algoritmo Genético com Chaves Aleatórias Enviesadas\\ para a Mochila Multidimensional 0-1}
+
+\author{Gustavo Bersan\inst{1}, Vinícius Latini\inst{1}}
+
+\address{DCC136 -- Inteligência Computacional -- Trabalho 2 (Grupo 3)\\
+  Departamento de Ciência da Computação\\ Universidade Federal de Juiz de Fora (UFJF)\\
+  Juiz de Fora -- MG -- Brasil}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+  We apply a Biased Random-Key Genetic Algorithm (BRKGA) to the 0-1 multidimensional knapsack problem. The
+  greedy decoder always yields feasible, maximal solutions; it is combined with efficiency bias, greedy seeding,
+  a 1-1 swap local search with Lamarckian key adjustment, restarts and duplicate control. Parameters were tuned
+  sequentially with paired tests. On the 270 Chu \& Beasley instances, with 80\,000 evaluations per run (12.5
+  times fewer than the reference genetic algorithm) and 10 seeds, the best of 10 runs has an average LP gap of
+  \finGapMelhor\% against \finGapCB\% for Chu \& Beasley; an ablation study measures each component.
+\end{abstract}
+
+\begin{resumo}
+  Aplicamos um algoritmo genético de chaves aleatórias enviesadas (BRKGA) à mochila multidimensional 0-1. O
+  decodificador guloso gera sempre soluções viáveis e maximais e é combinado a viés de eficiência, semeadura
+  gulosa, busca local por trocas 1-1 com ajuste lamarckiano das chaves, reinício e controle de duplicatas. Os
+  parâmetros foram calibrados em sequência, com testes pareados. Nas 270 instâncias de Chu \& Beasley, com
+  80\,000 avaliações por execução (12,5 vezes menos que o algoritmo genético de referência) e 10 sementes, o
+  melhor de 10 execuções tem gap LP médio de \finGapMelhor\%, contra \finGapCB\% de Chu \& Beasley; um estudo de
+  ablação mede a contribuição de cada componente.
+\end{resumo}
+
+% ============================================================================
+\section{Introdução}
+
+O Problema da Mochila Multidimensional 0-1 (MKP) pede o subconjunto de itens de maior lucro que respeite várias
+restrições de capacidade ao mesmo tempo. Ele modela decisões de admissão e seleção com recursos múltiplos, como
+alocar máquinas virtuais em servidores ou escolher projetos com orçamentos por período, e é NP-difícil no sentido
+forte quando o número de restrições é variável~\cite{puchinger2010}.
+
+A metaheurística sorteada para o grupo foi o Algoritmo Genético com chaves aleatórias. Implementamos a versão com
+cruzamento enviesado proposta por Gonçalves e Resende~\cite{goncalves2011} (BRKGA), em C++17 com o gerador
+Mersenne Twister~\cite{matsumoto1998}. O objetivo é verificar a corretude do método, medir sua qualidade nas 270
+instâncias de Chu e Beasley~\cite{chu1998} com o algoritmo genético deles como comparador e analisar
+criticamente o que cada componente acrescenta. O código está em \repo.
+
+O texto segue a ordem do trabalho: o problema (Seção~\ref{sec:problema}), a literatura
+(Seção~\ref{sec:relacionados}), o método (Seção~\ref{sec:metodo}), a implementação
+(Seção~\ref{sec:implementacao}), a calibração (Seção~\ref{sec:parametros}), o projeto experimental
+(Seção~\ref{sec:experimentos}), os resultados (Seção~\ref{sec:resultados}) e as conclusões
+(Seção~\ref{sec:conclusao}).
+
+% ============================================================================
+\section{O problema da mochila multidimensional}\label{sec:problema}
+
+\subsection{Formulação}
+
+Há $n$ itens e $m$ recursos. O item $j$ tem lucro $p_j > 0$ e consome $w_{ij} \geq 0$ do recurso $i$, cuja
+capacidade é $b_i > 0$. Com $x_j = 1$ se o item $j$ é escolhido:
+\begin{equation}
+  \max \sum_{j=1}^{n} p_j x_j \quad \text{s.a.} \quad \sum_{j=1}^{n} w_{ij} x_j \leq b_i,\; i = 1,\dots,m;
+  \qquad x_j \in \{0,1\},\; j = 1,\dots,n.
+\end{equation}
+Trocando $x_j \in \{0,1\}$ por $0 \leq x_j \leq 1$ obtém-se a relaxação linear (LP), cujo valor ótimo é um
+limite superior. Chu e Beasley usam esse limite para medir a qualidade de uma solução $z$ pelo
+\emph{gap LP}, $100\,(\mathrm{LP} - z)/\mathrm{LP}$, que é a métrica principal deste trabalho.
+
+\subsection{Exemplo ilustrativo}\label{sec:exemplo}
+
+Considere cinco aplicações candidatas a um servidor com 7 núcleos de CPU e 6 GB de RAM
+(Tabela~\ref{tab:exemplo}). O guloso clássico ordena os itens pela eficiência
+$e_j = p_j / \sum_i (w_{ij}/b_i)$ e insere cada um que couber: escolhe A e depois E, esgota a CPU e para com
+lucro 16. O ótimo é 18, obtido por \{A, C\} ou por \{C, D, E\}. Uma heurística razoável erra por 11\%, e é esse
+tipo de erro que a metaheurística corrige. Conferimos o ótimo por enumeração das $2^5$ soluções nos testes
+automatizados; a busca local da Seção~\ref{sec:bl}, partindo do guloso, chega a 18 em duas trocas.
+
+\begin{table}[htbp]
+\centering
+\caption{Exemplo com 5 itens e 2 recursos (capacidades: CPU 7, RAM 6).}\label{tab:exemplo}
+\begin{tabular}{lccccc}
+\toprule
+Item & A & B & C & D & E \\
+\midrule
+Lucro $p_j$ & 10 & 7 & 8 & 4 & 6 \\
+CPU $w_{1j}$ & 4 & 2 & 3 & 1 & 3 \\
+RAM $w_{2j}$ & 2 & 3 & 3 & 2 & 1 \\
+Eficiência $e_j$ & 11,05 & 8,91 & 8,62 & 8,40 & 10,08 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Características e complexidade}
+
+O espaço de busca tem $2^n$ soluções; com $n = 500$ a enumeração é inviável. Verificar a viabilidade de uma
+solução custa $O(nm)$, e o efeito de inserir ou remover um item se avalia em $O(m)$ mantendo o vetor de consumo
+acumulado. Para $m = 1$ o problema é a mochila 0-1 clássica, que admite algoritmo pseudopolinomial; para $m$
+variável, é NP-difícil no sentido forte~\cite{puchinger2010}. Nas instâncias de Chu e Beasley, a dificuldade
+medida pelo gap cresce com $m$ e diminui com a folga $\alpha$ das restrições e com $n$.
+
+\subsection{Aplicações}
+
+Em computação em nuvem, cada aplicação consome CPU, memória, disco e banda de um servidor físico, e a decisão de
+admissão maximiza receita ou prioridade sem estourar nenhum recurso: cada recurso é uma dimensão da mochila. Na
+seleção de portfólio de projetos, os recursos são orçamentos por período; o conjunto \texttt{mknap1}, usado aqui
+na validação, vem justamente de seleção de projetos de P\&D~\cite{petersen1967}. Outras aplicações incluem
+carregamento de carga e alocação de processadores e bases de dados em sistemas distribuídos.
+
+% ============================================================================
+\section{Trabalhos relacionados}\label{sec:relacionados}
+
+Chu e Beasley~\cite{chu1998} propuseram um algoritmo genético com representação binária e população
+\emph{steady-state}. Cada filho passa por um operador de reparo: remove itens (DROP) até a solução ficar viável e
+insere itens (ADD) enquanto couberem, nas duas fases guiado pela pseudo-utilidade obtida dos duais da relaxação
+LP. Com $10^6$ filhos não duplicados por execução, o método alcançou gap LP médio de \finGapCB\% nas 270 instâncias
+que eles próprios geraram, hoje o conjunto de referência da área, disponível na OR-Library~\cite{beasley1990}.
+
+Bean~\cite{bean1994} introduziu a representação por chaves aleatórias: o cromossomo é um vetor de reais em
+$[0,1)$ e um decodificador determinístico o transforma em solução, de modo que qualquer cruzamento gera filhos
+válidos. Gonçalves e Resende~\cite{goncalves2011} sistematizaram o BRKGA, em que o cruzamento sempre combina um
+pai da elite com um de fora dela e favorece os genes do pai elite. O método é genérico: toda a parte específica
+do problema fica no decodificador.
+
+O estado da arte para o MKP combina relaxações com busca local intensiva. Vasquez e Hao~\cite{vasquez2001} fixam
+o número de itens escolhidos, resolvem relaxações para cada valor e fazem busca tabu ao redor; Boussier et
+al.~\cite{boussier2010} provaram a otimalidade para as instâncias com $m = 5$. A revisão de Puchinger et
+al.~\cite{puchinger2010} resume essas abordagens. Usamos Chu e Beasley como comparador porque é a referência
+indicada no trabalho, cientes de que há valores melhores na literatura.
+
+% ============================================================================
+\section{Método proposto}\label{sec:metodo}
+
+\subsection{Representação por chaves aleatórias}
+
+Cada indivíduo é um vetor de $n$ chaves $k_j \in [0,1)$, uma por item. A representação não carrega a solução
+diretamente: ela define uma ordem de prioridade dos itens, e o decodificador constrói a solução a partir dessa
+ordem. Como qualquer vetor de chaves decodifica para uma solução viável, os operadores genéticos não precisam
+conhecer o problema.
+
+\subsection{Decodificador e tratamento das restrições}
+
+O decodificador ordena os itens por \emph{score} decrescente e insere cada um que caiba em todos os recursos.
+Usamos duas variantes:
+\begin{itemize}
+  \item \textbf{D1}: $s_j = k_j$, a prioridade pura de Bean;
+  \item \textbf{D2}: $s_j = k_j \cdot \hat e_j^{\,\beta}$, com $\hat e_j = e_j / \max_l e_l$ e $\beta \geq 0$. As
+    chaves passam a ajustar a ordem gulosa por eficiência em vez de partir do zero; $\beta = 0$ recupera D1.
+\end{itemize}
+O tratamento das restrições é por construção: um item só entra se cabe, então toda solução decodificada é
+\textbf{viável}, sem penalidade nem reparo de inviabilidade. Ela também é \textbf{maximal}: um item recusado não
+volta a caber, porque o consumo só cresce ao longo da decodificação. A Figura~\ref{fig:decodificador} mostra o
+decodificador D2 no exemplo da Seção~\ref{sec:exemplo}: com as chaves do topo, a ordem C, E, D, B, A produz o
+ótimo \{C, D, E\}. A aptidão é o lucro; entre lucros iguais, prefere-se a solução com maior folga normalizada
+$\sum_i (b_i - \text{consumo}_i)/b_i$. O custo de uma decodificação é $O(n \log n + nm)$.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.95\textwidth}{!}{\input{tikz/decodificador.tex}}
+\caption{Decodificador D2 ($\beta = 1$) no exemplo de 5 itens: chaves, eficiência normalizada, score, ordem e
+inserção (entre parênteses, o consumo acumulado de CPU e RAM).}\label{fig:decodificador}
+\end{figure}
+
+\subsection{Medida de eficiência dos itens}
+
+A eficiência $e_j = p_j / \sum_i \lambda_i w_{ij}$ aparece no decodificador D2, na semeadura e na busca local.
+Usamos $\lambda_i = 1/b_i$, que normaliza cada consumo pela capacidade do recurso e não exige resolver nenhum
+modelo auxiliar. Chu e Beasley usam os duais da relaxação LP como $\lambda_i$, o que pondera melhor as
+restrições apertadas; a implementação aceita qualquer vetor $\lambda$, e essa troca fica como trabalho futuro.
+
+\subsection{Busca local e ajuste lamarckiano}\label{sec:bl}
+
+A busca local (BL) parte da solução decodificada e usa dois movimentos com primeira melhora, cada um testado em
+$O(m)$ com o vetor de consumo: \textbf{ADD} insere qualquer item de fora que caiba; \textbf{SWAP 1-1} troca um
+item de dentro por um de fora de lucro maior, se a troca couber, e roda ADD em seguida. Os itens de fora são
+percorridos por eficiência decrescente e os de dentro por eficiência crescente, para tentar primeiro as trocas
+mais promissoras. A BL repete passadas até não haver melhora (pior caso $O(n^2 m)$ por passada) e sempre termina
+com ADD, de modo que a solução final é maximal. Ela é aplicada a cada novo indivíduo com probabilidade $p_{ls}$ e
+sempre que surge um novo melhor global.
+
+Depois da BL, a solução $x'$ pode não ser a que as chaves codificam. O \textbf{ajuste lamarckiano} reescreve as
+chaves para que codifiquem $x'$: monta-se a ordem-alvo com os itens escolhidos primeiro e os demais depois, cada
+grupo na ordem dos scores originais; atribuem-se scores-alvo decrescentes por posição, $(n - \text{pos})/n$;
+divide-se cada um por $\hat e_j^{\,\beta}$ e renormalizam-se as chaves para $[0,1)$. Como $x'$ é viável e maximal,
+decodificar as chaves ajustadas reproduz $x'$ exatamente, propriedade verificada nos testes.
+
+\subsection{Núcleo do BRKGA}
+
+A cada geração, a população de tamanho $P$ é ordenada pela aptidão e a próxima geração é formada por
+(Figura~\ref{fig:ciclo}): a \textbf{elite}, os $\lceil p_e P\rceil$ melhores, copiados sem reavaliação; os
+\textbf{mutantes}, $\lceil p_m P\rceil$ vetores de chaves novos e aleatórios; e os \textbf{filhos}, que completam
+a população. Cada filho resulta do cruzamento uniforme enviesado entre um pai sorteado na elite e outro fora
+dela: cada gene vem do pai elite com probabilidade $\rho_e$. Só os indivíduos novos são decodificados.
+
+Dois mecanismos mantêm a diversidade. No \textbf{controle de duplicatas}, herdado de Chu e Beasley, cada solução
+decodificada recebe um \emph{hash}; o filho que repete uma solução já presente na nova população é trocado por um
+mutante. No \textbf{reinício}, após $R$ gerações sem melhora do melhor global, a elite é mantida e o restante da
+população é regenerado com chaves aleatórias.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.9\textwidth}{!}{\input{tikz/ciclo_brkga.tex}}
+\caption{Uma geração do BRKGA: elite copiada, filhos do cruzamento enviesado e mutantes; cada indivíduo novo é
+decodificado, eventualmente melhorado pela BL e tem as chaves ajustadas.}\label{fig:ciclo}
+\end{figure}
+
+\subsection{População inicial}
+
+A semeadura coloca na população inicial um indivíduo que reproduz o guloso por eficiência (com D2, basta usar
+todas as chaves iguais, pois o score fica proporcional a $\hat e_j^{\,\beta}$) e cerca de 5\% de $P$ com essas
+chaves perturbadas por ruído uniforme de $\pm 0{,}05$. O restante é aleatório. Assim o algoritmo nunca é pior que
+o guloso e começa explorando a vizinhança dele.
+
+\subsection{Critério de parada}
+
+A parada principal é o número de \textbf{avaliações}, isto é, de chamadas ao decodificador, igual para todas as
+variantes, o que torna a comparação justa e reprodutível. A busca local não conta como avaliação: o custo dela
+aparece no tempo, que é sempre registrado. Há ainda um limite de tempo como salvaguarda e a parada antecipada se
+o melhor lucro atinge $\lfloor \mathrm{LP} \rfloor$, o que prova otimalidade para dados inteiros.
+
+\subsection{Pseudocódigo e complexidade}
+
+O Algoritmo~\ref{alg:brkga} resume o método. Por geração, decodificar os $P - \lceil p_e P\rceil$ indivíduos novos
+custa $O\big(P\,(n \log n + nm)\big)$ e ordenar a população, $O(P \log P)$. A BL, aplicada em média a uma fração
+$p_{ls}$ dos novos indivíduos, custa no pior caso $O(n^2 m)$ por passada e domina o tempo nas instâncias maiores.
+
+\begin{algorithm}[htbp]
+\caption{BRKGA para o MKP (visão de alto nível)}\label{alg:brkga}
+\KwIn{instância; parâmetros $P, p_e, p_m, \rho_e, \beta, p_{ls}, R$; orçamento de avaliações}
+\KwOut{melhor solução encontrada, conferida pelo verificador independente}
+gera $P$ vetores de chaves: 1 guloso, $\approx 5\%$ gulosos com ruído, o resto aleatório\;
+decodifica cada um (com BL e ajuste quando aplicável) e guarda o melhor\;
+\While{há orçamento}{
+  ordena a população por lucro (desempate pela folga)\;
+  copia a elite; gera os mutantes\;
+  \For{cada vaga restante}{
+    cruza um pai elite e um não elite com viés $\rho_e$\;
+    decodifica; com probabilidade $p_{ls}$ aplica a BL\;
+    \lIf{novo melhor global}{aplica a BL completa e atualiza o melhor}
+    \lIf{houve BL}{ajusta as chaves (lamarckiano)}
+    \lIf{a solução repete outra da nova população}{troca o filho por um mutante}
+  }
+  \lIf{$R$ gerações sem melhora}{mantém a elite e regenera o restante}
+}
+\end{algorithm}
+
+% ============================================================================
+\section{Implementação}\label{sec:implementacao}
+
+O código é C++17, compilado com g++ 13.3 e as opções \texttt{-O3 -march=native}, sem dependências externas.
+Está organizado em módulos: leitura das instâncias da OR-Library (por \emph{tokens} e em ponto flutuante, porque
+o \texttt{mknap1} tem valores fracionários); solução com consumo acumulado e verificador independente; medida de
+eficiência; decodificadores e ajuste lamarckiano; busca local; guloso; núcleo do BRKGA; e a interface de linha
+de comando, que imprime uma linha CSV por execução. Os scripts de experimentos e de análise são em Bash e Python
+(pandas, SciPy, matplotlib, scikit-posthocs). Código, dados e resultados brutos estão em \repo.
+
+\textbf{Gerador de números aleatórios e reprodutibilidade.} Cada execução usa uma única instância do Mersenne
+Twister de 64 bits (\texttt{mt19937\_64})~\cite{matsumoto1998}, semeada pela linha de comando. As distribuições da
+biblioteca padrão não são usadas, porque a saída delas depende da implementação: o real em $[0,1)$ é formado
+pelos 53 bits mais altos de cada número gerado, e os inteiros num intervalo, por rejeição sem viés. Com a mesma
+semente, instância e binário, a execução é idêntica; um teste automatizado confere isso pela linha de comando.
+
+\textbf{Validação.} Toda melhor solução é conferida por um verificador independente, que recalcula lucro e
+consumo a partir do vetor de seleção, sem usar o estado incremental; se ele reprovar, o programa aborta. A
+bateria de 24 testes automatizados cobre: a leitura dos 10 arquivos; a enumeração exaustiva de 60 instâncias
+aleatórias com $n \leq 15$, comparando a avaliação incremental com o verificador em cada subconjunto; os ótimos
+do \texttt{mknap1} com $n \leq 20$, reproduzidos por enumeração; a viabilidade e a maximalidade do guloso, da BL e
+do decodificador; a garantia de que a BL nunca piora a solução; o ajuste lamarckiano; e a reprodutibilidade.
+
+% ============================================================================
+\section{Parâmetros}\label{sec:parametros}
+
+O R não estava disponível, então fizemos uma calibração sequencial, um fator por vez, em vez do irace. A ordem
+foi $\beta \to P \to (p_e, p_m)$ em grade $3\times 3 \to \rho_e \to p_{ls} \to R$, cada passo partindo do melhor
+dos anteriores. Usamos 27 instâncias (índices 9, 19 e 29 de cada arquivo, uma por grupo $m \times n \times
+\alpha$), as sementes 101 e 102, distintas das do teste, e 40\,000 avaliações por execução, metade do orçamento
+final. Foram \calExec{} execuções de \calConfigs{} configurações, em \calHoras{} h.
+
+\textbf{Regra de escolha.} Um valor só substitui o inicial, tirado das faixas recomendadas por Gonçalves e
+Resende, se tiver o menor gap médio e se o teste de Wilcoxon pareado sobre os gaps médios das 27 instâncias der
+$p < 0{,}05$; caso contrário, é empate e fica o valor inicial. Consideramos primeiro tratar como empate qualquer
+diferença menor que o desvio-padrão entre sementes, mas essa regra ignora o pareamento por instância e mantinha
+valores consistentemente piores.
+
+\begin{table}[htbp]
+\centering
+\caption{Calibração: valores testados, inicial e final de cada parâmetro, gap LP médio nas 27 instâncias de
+calibração e p-valor do Wilcoxon entre o valor de menor gap e o inicial.}\label{tab:parametros}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\textwidth}\input{tab/parametros.tex}\end{adjustbox}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth]{tuning_beta.png}\caption{$\beta$}\end{subfigure}
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth]{tuning_P.png}\caption{$P$}\end{subfigure}
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth]{tuning_rhoe.png}\caption{$\rho_e$}\end{subfigure}\\[2mm]
+\begin{subfigure}{0.52\textwidth}\includegraphics[width=\linewidth]{tuning_pe_pm.png}\caption{$(p_e, p_m)$}\end{subfigure}
+\begin{subfigure}{0.23\textwidth}\includegraphics[width=\linewidth]{tuning_pls.png}\caption{$p_{ls}$}\end{subfigure}
+\begin{subfigure}{0.23\textwidth}\includegraphics[width=\linewidth]{tuning_restart.png}\caption{$R$}\end{subfigure}
+\caption{Sensibilidade a cada parâmetro: gap LP médio $\pm$ desvio-padrão entre sementes (27 instâncias $\times$ 2
+sementes por valor). O ponto cheio é o valor escolhido.}\label{fig:tuning}
+\end{figure}
+
+A Tabela~\ref{tab:parametros} e a Figura~\ref{fig:tuning} justificam cada escolha:
+\begin{itemize}
+  \item \textbf{$p_{ls} = 0{,}10$}: é o parâmetro de maior efeito. Sem BL probabilística o gap piora
+    nitidamente, e com 0,05 também; 0,30 teve gap um pouco menor, mas a diferença não é significativa e o tempo
+    por execução mais que dobra.
+  \item \textbf{$(p_e, p_m) = (0{,}20;\, 0{,}05)$}: única mudança em relação aos valores iniciais. Em todas as três
+    linhas da grade, $p_m = 0{,}05$ foi o melhor e $p_m = 0{,}20$ o pior. O valor fica abaixo da faixa usual de
+    mutantes (0,10--0,30); nossa interpretação, ainda hipótese, é que o controle de duplicatas e a BL já mantêm
+    diversidade suficiente.
+  \item \textbf{$\beta = 1$, $P = 200$ e $\rho_e = 0{,}70$}: as diferenças foram pequenas e não significativas;
+    ficaram os valores iniciais. $P = 400$ foi pior, coerente com um orçamento fixo: mais indivíduos por geração
+    significam menos gerações.
+  \item \textbf{$R = 200$}: com 40\,000 avaliações, $R = 200$ e $R = \infty$ deram resultados idênticos, porque
+    o reinício nunca chegou a disparar. A calibração não distingue os dois valores; o efeito do reinício
+    aparece junto com o ajuste e as duplicatas na ablação (\var{rk\_ls} $\to$ \var{full}).
+\end{itemize}
+Ficam fixos, sem calibração, a semeadura (1 guloso e 5\% perturbados), a BL completa no novo melhor e a BL
+probabilística sem limite de passadas. Uma calibração um fator por vez não captura interações (exceto entre
+$p_e$ e $p_m$), e duas sementes dão poder estatístico modesto.
+
+% ============================================================================
+\section{Projeto experimental}\label{sec:experimentos}
+
+\textbf{Instâncias.} Usamos dois conjuntos da OR-Library~\cite{beasley1990}. O \texttt{mknap1} tem 7 instâncias
+pequenas ($n$ de 6 a 50) com ótimo conhecido e serve à validação. As 270 instâncias de Chu e Beasley
+(Tabela~\ref{tab:instancias}) cobrem $m \in \{5, 10, 30\}$, $n \in \{100, 250, 500\}$ e
+$\alpha \in \{0{,}25;\, 0{,}50;\, 0{,}75\}$, 10 por combinação. Os pesos são inteiros uniformes em $[0, 1000]$,
+$b_i = \alpha \sum_j w_{ij}$ e os lucros são correlacionados com os pesos, o que dificulta o problema. O arquivo
+\texttt{mkcbres.txt} traz, para cada uma, a melhor solução de Chu e Beasley (BKS-CB) e o valor LP. Nenhuma
+adaptação foi necessária nas instâncias.
+
+\begin{table}[htbp]
+\centering
+\caption{Instâncias de Chu e Beasley e seu uso nos experimentos.}\label{tab:instancias}
+\scriptsize
+\begin{adjustbox}{max width=\textwidth}\input{tab/instancias.tex}\end{adjustbox}
+\end{table}
+
+\textbf{Variantes.} Para medir a contribuição de cada componente, comparamos sete variantes, cada uma
+acrescentando um componente à anterior (Tabela~\ref{tab:variantes}); todas as estocásticas usam o mesmo
+orçamento e as mesmas sementes.
+
+\begin{table}[htbp]
+\centering
+\caption{Variantes da ablação.}\label{tab:variantes}
+\small
+\begin{tabular}{l>{\raggedright\arraybackslash}p{0.72\textwidth}}
+\toprule
+Variante & Descrição \\
+\midrule
+\var{greedy} & guloso por eficiência (determinístico) \\
+\var{greedy\_ls} & guloso + busca local \\
+\var{rk\_pure} & BRKGA com D1, sem semeadura, BL, ajuste, reinício ou controle de duplicatas \\
+\var{rk\_bias} & \var{rk\_pure} + decodificador D2 ($\beta = 1$) \\
+\var{rk\_seed} & \var{rk\_bias} + semeadura gulosa \\
+\var{rk\_ls} & \var{rk\_seed} + busca local ($p_{ls}$ e no novo melhor) \\
+\var{full} & \var{rk\_ls} + ajuste lamarckiano + reinício + controle de duplicatas (proposta final) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Execuções e orçamento.} Cada execução tem 80\,000 avaliações. O valor vem da medição do custo médio por
+avaliação na variante \var{full} (46,9\,\textmu s com os parâmetros iniciais) e do requisito de o teste final
+caber em cerca de 3 horas de execução sequencial. É um orçamento 12,5 vezes menor que os $10^6$ filhos de Chu e
+Beasley, limitação discutida na Seção~\ref{sec:resultados}. Os experimentos foram:
+\begin{itemize}
+  \item \textbf{validação}: \texttt{mknap1} $\times$ \var{full} $\times$ sementes 1--10 (70 execuções);
+  \item \textbf{ablação}: índices 0, 10 e 20 de cada arquivo (27 instâncias, disjuntas das de calibração)
+    $\times$ 5 variantes estocásticas $\times$ sementes 1--5, mais as 2 gulosas (\abExec{} execuções);
+  \item \textbf{convergência}: índice 0 de cada arquivo $\times$ \var{rk\_pure}, \var{rk\_bias}, \var{rk\_ls},
+    \var{full} $\times$ semente 1, com registro da curva (36 execuções);
+  \item \textbf{teste final}: as 270 instâncias $\times$ \var{full} $\times$ sementes 1--10 (\finExec{}
+    execuções).
+\end{itemize}
+A professora sugeriu 30 sementes por instância; pelo prazo, mantivemos 10, o que reduz a precisão das estimativas
+de variabilidade entre sementes. Todas as execuções rodaram em sequência, uma por vez, num Intel Core i5-12450H
+com 15 GB de RAM, Pop!\_OS 24.04 (dados completos do ambiente em \texttt{results/ambiente.txt} no repositório).
+Por execução, registramos o melhor lucro, as avaliações e o tempo até ele, o tempo total e o número de gerações.
+
+\textbf{Métricas e testes.} Por execução, calculamos o gap LP e o gap para a BKS-CB. Por instância, o melhor, a
+média, o desvio, o pior e a taxa de acerto (fração das execuções com lucro $\geq$ BKS-CB). Como Chu e Beasley
+reportam só a melhor solução encontrada, a comparação direta é entre o \textbf{melhor de 10} e a BKS-CB; a média
+das 10 execuções entra como medida de robustez. Usamos o teste de Wilcoxon pareado nas comparações entre pares, a
+correção de Holm para comparações múltiplas e, para as sete variantes juntas, o teste de Friedman com o pós-teste
+de Nemenyi~\cite{demsar2006}, sempre com $\alpha = 0{,}05$.
+
+% ============================================================================
+\input{secao_resultados.tex}
+
+% ============================================================================
+\section{Contribuição dos integrantes}
+
+O trabalho foi dividido igualmente entre os dois integrantes:
+\begin{itemize}
+  \item \textbf{Gustavo Bersan}: leitura das instâncias e verificador independente, medida de eficiência,
+    decodificadores D1 e D2, núcleo do BRKGA (cruzamento enviesado, mutantes, semeadura, reinício e controle
+    de duplicatas) e testes unitários correspondentes; redação das Seções~\ref{sec:problema}
+    a~\ref{sec:implementacao}; apresentação dos slides 1 a 7.
+  \item \textbf{Vinícius Latini}: baseline gulosa, busca local ADD/SWAP e ajuste lamarckiano, calibração
+    sequencial dos parâmetros, scripts de experimentos e análise estatística (Wilcoxon, Friedman e Nemenyi),
+    tabelas e figuras; redação das Seções~\ref{sec:parametros} a~\ref{sec:conclusao}; apresentação dos
+    slides 8 a 14.
+\end{itemize}
+A Introdução, a revisão do texto e a preparação dos slides foram feitas em conjunto, e cada integrante revisou o
+código e as seções do outro.
+
+\bibliographystyle{sbc}
+\bibliography{refs}
+
+% ============================================================================
+\clearpage
+\appendix
+\section{Resultados por instância}\label{ap:instancias}
+
+Gap em \% em relação ao LP; ``melhor'', ``média'', ``DP'' e ``pior'' referem-se às 10 execuções de cada
+instância; ``acerto'' é a fração das execuções com lucro $\geq$ BKS-CB.
+
+{\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{tab/por_instancia.tex}
+}
+
+\end{document}

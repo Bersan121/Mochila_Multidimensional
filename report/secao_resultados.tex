@@ -1,0 +1,200 @@
+% Seção 8 (resultados) e 9 (conclusão). Todos os números vêm de tab/numeros.tex e das tabelas de tab/,
+% gerados por scripts/analyze.py.
+\section{Resultados e discussão}\label{sec:resultados}
+
+\subsection{Validação}
+
+A variante \var{full} atingiu o ótimo conhecido nas 7 instâncias do \texttt{mknap1} em \valAcertos{} das \valExec{}
+execuções (Tabela~\ref{tab:validacao}), e o verificador independente aprovou todas as soluções de todos os
+experimentos. A execução mais lenta precisou de \valAvalMax{} avaliações até o ótimo (\texttt{mknap1-5}, semente
+8). Esse caso motivou usar na validação o mesmo orçamento do teste final: com as 20\,000 avaliações previstas
+inicialmente, ela teria parado a 13 unidades do ótimo.
+
+\begin{table}[htbp]
+\centering
+\caption{Validação no \texttt{mknap1}: 10 execuções da variante \var{full} por instância.}\label{tab:validacao}
+\scriptsize
+\begin{adjustbox}{max width=\textwidth}\input{tab/validacao.tex}\end{adjustbox}
+\end{table}
+
+\subsection{Comparação com Chu e Beasley}
+
+A Tabela~\ref{tab:mae} resume o teste final: 270 instâncias, 10 sementes cada, \finExec{} execuções, nenhuma
+inviável. Em média, o melhor das 10 execuções tem gap LP de \finGapMelhor\%, e cada execução tem
+\finGapMedia\% ($\pm$\,\finGapDp{} p.p.\ entre sementes); o gap de Chu e Beasley é \finGapCB\%. O melhor das
+10 execuções supera o BKS de CB em \finSuperou{} instâncias, iguala em \finIgualou{} e perde em \finPerdeu{}. O
+Wilcoxon pareado sobre as 270 instâncias (Tabela~\ref{tab:wilcoxon-cb}) indica que CB é melhor ($p$ \finWilP,
+$r = \finWilRB$). Ainda assim, a mediana da diferença é zero e a diferença média é de só \finWilMedia{} p.p.:
+o BRKGA fica estatisticamente atrás, mas por uma margem pequena. Comparar a execução média com CB é mais
+justo, porque CB relatam uma execução por instância. Nesse caso a diferença mediana é de \finWilMediaMediana{}
+p.p., também significativa.
+
+As instâncias usadas na calibração (índices 9, 19 e 29) podem favorecer o método. Sem elas, o gap do melhor de
+10 fica em \finGapMelhorSemCalib\% contra \finGapCBSemCalib\% de CB, praticamente o mesmo valor que com elas;
+não há sinal de sobreajuste.
+
+\begin{table}[htbp]
+\centering
+\caption{Teste final por grupo: gap LP do melhor de 10 execuções, média $\pm$ desvio-padrão entre sementes, gap
+de CB, número de instâncias em que o melhor de 10 superou / igualou / perdeu para o BKS de CB, porcentagem de
+execuções que atingiram o BKS de CB e tempo médio por execução.}\label{tab:mae}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\textwidth}\input{tab/tabela_mae.tex}\end{adjustbox}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Wilcoxon pareado sobre as 270 instâncias: gap LP do BRKGA contra o de Chu e Beasley. Diferenças
+positivas indicam que CB é melhor.}\label{tab:wilcoxon-cb}
+\scriptsize
+\begin{adjustbox}{max width=\textwidth}\input{tab/wilcoxon_vs_cb.tex}\end{adjustbox}
+\end{table}
+
+\subsection{Influência de $m$, $n$ e $\alpha$}
+
+A Figura~\ref{fig:gapn} mostra onde o BRKGA perde. Com $n = 100$, ele empata com CB: iguala o BKS nas 30
+instâncias $5\times100$ e em 25 de 30 nos grupos $10\times100$ e $30\times100$. A diferença cresce com $m$ e
+com $n$:
+\begin{itemize}
+  \item por $m$: o gap do melhor de 10 é \finMAGap\% contra \finMACB\% de CB com $m = 5$, \finMBGap\% contra
+    \finMBCB\% com $m = 10$, e \finMCGap\% contra \finMCCB\% com $m = 30$, onde perdemos em \finMCPerd{} das 90
+    instâncias;
+  \item por $\alpha$: a desvantagem se concentra nas mochilas apertadas ($\alpha = 0{,}25$: \finAlphaAGap\% contra
+    \finAlphaACB\%) e quase some nas folgadas ($\alpha = 0{,}75$: \finAlphaCGap\% contra \finAlphaCCB\%);
+  \item o pior grupo é $30\times500$: 27 derrotas em 30 instâncias.
+\end{itemize}
+Ao mesmo tempo, as \finSuperou{} vitórias estão todas em $n \ge 250$ e na maioria com $m \le 10$. Interpretamos
+assim, como hipótese: com $m$ grande, a eficiência com pesos $\lambda_i = 1/b_i$ descreve mal quais recursos
+estão de fato escassos. CB usam os duais da relaxação LP, que capturam isso, e ainda têm 12,5 vezes mais
+avaliações. Nas instâncias grandes o orçamento também pesa, como mostra a análise de convergência a seguir.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{gap_vs_n.pdf}
+\caption{Gap LP médio por $n$, $m$ e $\alpha$ (10 instâncias por ponto): média das 10 sementes do BRKGA (linha
+cheia) e Chu e Beasley (tracejada).}\label{fig:gapn}
+\end{figure}
+
+\subsection{Ablação}
+
+A Tabela~\ref{tab:ablacao} e a Figura~\ref{fig:ablacao} resumem as sete variantes nas 27 instâncias de ablação
+(média do gap LP das 5 sementes por instância). O teste de Friedman rejeita a igualdade das variantes
+($\chi^2 = \abFriedmanChi$, $p$ \abFriedmanP). Cada componente acrescentado na cadeia reduziu o gap médio, e
+os quatro passos são significativos pelo Wilcoxon com correção de Holm (Tabela~\ref{tab:ablacao-wilcoxon}):
+\begin{itemize}
+  \item \textbf{viés de eficiência} (\var{rk\_pure} $\to$ \var{rk\_bias}): o maior ganho isolado,
+    \abDifA{} p.p.\ em média, com melhora em \abMelhorouA{} instâncias (melhoraram / pioraram);
+  \item \textbf{semeadura} (\var{rk\_bias} $\to$ \var{rk\_seed}): \abDifB{} p.p., o único passo que piorou algumas
+    instâncias (\abMelhorouB{});
+  \item \textbf{busca local} (\var{rk\_seed} $\to$ \var{rk\_ls}): \abDifC{} p.p., melhora em todas as instâncias;
+  \item \textbf{ajuste lamarckiano, reinício e duplicatas} (\var{rk\_ls} $\to$ \var{full}): \abDifD{} p.p., melhora
+    em \abMelhorouD{}. O Nemenyi, mais conservador por comparar todos os pares, não separa essas duas variantes
+    (Figura~\ref{fig:cd}); o Wilcoxon pareado, mais poderoso para um par específico, separa.
+\end{itemize}
+Dois resultados merecem atenção. Primeiro, o BRKGA ``de livro'' (\var{rk\_pure}, gap \abGapRkPure\%) não supera
+o guloso seguido de busca local (\var{greedy\_ls}, \abGapGreedyLs\%; Wilcoxon $p$ = \abGreedyLsVsRkPureP), que
+roda em menos de um milissegundo: sem conhecimento do problema, 80\,000 avaliações de chaves aleatórias não
+bastam para chegar onde uma heurística dedicada chega de imediato. Segundo, a variante \var{full} gasta
+\emph{menos} tempo que \var{rk\_ls} (\abTempoFull{} s contra \abTempoRkLs{} s por execução) apesar de ter mais
+componentes. Nossa hipótese é que, com o ajuste lamarckiano, os filhos herdam chaves que já codificam ótimos
+locais, e a busca local encontra menos trabalho a cada chamada.
+
+\begin{table}[htbp]
+\centering
+\caption{Ablação: gap LP médio por instância, desvio-padrão entre sementes, posto médio no teste de Friedman e
+tempo médio por execução.}\label{tab:ablacao}
+\scriptsize
+\begin{adjustbox}{max width=\textwidth}\input{tab/ablacao_resumo.tex}\end{adjustbox}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Ablação: Wilcoxon pareado entre variantes consecutivas (27 instâncias), com correção de Holm.
+Diferenças negativas indicam redução do gap; $r$ é a correlação rank-biserial (tamanho de efeito).}
+\label{tab:ablacao-wilcoxon}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\textwidth}\input{tab/ablacao_wilcoxon.tex}\end{adjustbox}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{ablacao_boxplot.pdf}
+\caption{Gap LP médio por instância em cada variante (27 instâncias; losango = média). À direita, só as variantes
+do BRKGA, em outra escala.}\label{fig:ablacao}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{ablacao_cd.pdf}
+\caption{Diagrama de diferença crítica (Friedman + Nemenyi, $\alpha = 0{,}05$, CD = \abCD): variantes ligadas por
+uma barra não diferem significativamente.}\label{fig:cd}
+\end{figure}
+
+\subsection{Convergência e tempo}
+
+A Figura~\ref{fig:convergencia} mostra a convergência nas instâncias com $n = 250$. As variantes com semeadura e
+busca local começam perto do guloso melhorado e descem devagar; \var{rk\_pure} e \var{rk\_bias} partem de gaps
+dez vezes maiores, convergem nas primeiras $10^4$ avaliações e depois praticamente estagnam. Nas 9 instâncias de
+convergência, a variante \var{full} encontrou o seu melhor, em média, com \convFull\% do orçamento consumido; nas
+três instâncias com $n = 500$, esse valor passa de 79\%
+(\texttt{tab/convergencia\_resumo.csv}). Ou seja, nas instâncias grandes a busca ainda estava melhorando quando o
+orçamento acabou, o que indica que um orçamento maior reduziria o gap nessas instâncias.
+
+No teste final, o melhor de cada execução apareceu, em média, após \finAvalAteMelhor{} das 80\,000 avaliações,
+e \finFracUltimoQuarto\% das execuções ainda melhoraram no último quarto do orçamento. O tempo cresce
+um pouco mais que linearmente com $n$ e pouco com $m$ (Figura~\ref{fig:tempo}): de \(0{,}6\)~s com $n = 100$ a
+\(6\)--\(7\)~s com $n = 500$ por execução. O teste final inteiro levou \finTempoTotalH{} h sequenciais
+(\finTempoMedio{} s por execução). Não comparamos tempos com CB, porque as máquinas são de épocas diferentes.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{tempo_por_grupo.pdf}
+\caption{Tempo médio por execução da variante \var{full} no teste final, por grupo $m\times n$.}\label{fig:tempo}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{convergencia.pdf}
+\caption{Convergência nas instâncias com $n = 250$ (índice 0, semente 1): gap LP do melhor indivíduo (linha
+cheia) e média da elite (pontilhada) contra o número de avaliações, ambos em escala logarítmica.}
+\label{fig:convergencia}
+\end{figure}
+
+\subsection{Análise crítica e ameaças à validade}
+
+\begin{itemize}
+  \item \textbf{Variabilidade}: o desvio-padrão médio do gap entre sementes é de \finGapDp{} p.p. O maior é
+    \finDpMax{} p.p., em \texttt{\finDpMaxInst}. O método é estável, e o melhor de 10 ganha pouco sobre a
+    média.
+  \item \textbf{Orçamento}: usamos 80\,000 avaliações contra $10^6$ de CB, escolha imposta pelo prazo
+    (Seção~\ref{sec:experimentos}). A convergência nas instâncias com $n = 500$ indica que parte da
+    diferença para CB se deve ao orçamento. Separar esse efeito do efeito do decodificador exigiria rodar com
+    $10^6$ avaliações, o que não fizemos.
+  \item \textbf{Sementes}: 10 por instância, e não as 30 sugeridas. Com 270 instâncias pareadas, os testes
+    entre instâncias têm poder de sobra. Já as estatísticas por instância (média e desvio) são menos precisas.
+  \item \textbf{Calibração}: um fator por vez, em 27 instâncias, com 2 sementes e metade do orçamento. Isso
+    não captura interações entre parâmetros. O resultado sem as instâncias de calibração é igual ao total.
+  \item \textbf{Referência}: os BKS de CB são de 1998. Métodos posteriores já os superaram, então ``superar CB''
+    não significa estar perto do estado da arte. O gap LP é um limite superior, e não a distância ao ótimo.
+  \item \textbf{Ablação}: a cadeia é cumulativa, então o efeito de cada componente é medido dado os anteriores.
+    Os três componentes do último passo (ajuste lamarckiano, reinício e duplicatas) não foram separados. O
+    reinício não disparou na calibração.
+\end{itemize}
+
+\section{Conclusão}\label{sec:conclusao}
+
+Implementamos um BRKGA para a mochila multidimensional 0-1 cujo decodificador sempre gera soluções viáveis e
+maximais. Ele combina o viés de eficiência, a semeadura gulosa, a busca local ADD/SWAP e o ajuste lamarckiano.
+Com 12,5 vezes menos avaliações que Chu e Beasley, o método chega a um gap LP médio de \finGapMelhor\% (melhor
+de 10) contra \finGapCB\% de CB: iguala ou supera o BKS em \the\numexpr\finSuperou+\finIgualou\relax{} das 270
+instâncias, e supera em \finSuperou. A diferença é significativa, mas pequena, e se concentra em $m = 30$ e nas
+mochilas apertadas. A ablação mostra que cada componente contribui de forma significativa. Mostra também que o
+BRKGA sem conhecimento do problema não supera um guloso com busca local: o desempenho vem do decodificador e
+da busca local, e o algoritmo genético refina o resultado.
+
+Trabalhos futuros: (i) pesos $\lambda$ obtidos dos duais da relaxação LP, como em CB, para melhorar a eficiência
+com $m$ grande; (ii) vizinhanças maiores, como SWAP 2-1; (iii) populações em ilhas ou \emph{path relinking}
+entre soluções de elite; (iv) repetir o teste com $10^6$ avaliações e 30 sementes para separar o efeito do
+orçamento.

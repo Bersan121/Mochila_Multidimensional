@@ -1,0 +1,100 @@
+% Slides 10-14: resultados (números de tab/numeros.tex e tabelas geradas por scripts/analyze.py).
+
+% 10 --------------------------------------------------------------------------
+\begin{frame}{Resultado principal: BRKGA vs.\ Chu \& Beasley}
+\begin{columns}[T]
+\column{0.58\textwidth}
+\centering
+\scriptsize
+\resizebox{\linewidth}{!}{\input{tab/resumo_mxn.tex}}
+\column{0.4\textwidth}
+\small
+\begin{itemize}
+  \item \finExec{} execuções, \alert{0 inviáveis}
+  \item gap LP: \alert{\finGapMelhor\%} (melhor de 10) vs.\ \finGapCB\% (CB)
+  \item supera / iguala / perde: \finSuperou{} / \finIgualou{} / \finPerdeu
+  \item Wilcoxon: CB melhor ($p$ \finWilP), mas mediana da diferença $= 0$
+  \item $n = 100$: empate quase total
+\end{itemize}
+\end{columns}
+\note{[Vinícius] A tabela é por grupo de m e n. Com n = 100 empatamos com CB quase sempre. A diferença aparece com
+n e m grandes, principalmente 30 x 500. Estatisticamente CB é melhor, mas a diferença média é de 0,02 ponto
+percentual. Sem as instâncias de calibração o resultado é o mesmo, então não houve sobreajuste.}
+\end{frame}
+
+% 11 --------------------------------------------------------------------------
+\begin{frame}{Onde perdemos: $m$ grande e mochila apertada}
+\centering
+\includegraphics[width=\textwidth]{gap_vs_n.pdf}
+\par\small
+$m = 30$: \finMCGap\% vs.\ \finMCCB\% (\finMCPerd{} derrotas em 90) \quad
+$\alpha = 0{,}25$: \finAlphaAGap\% vs.\ \finAlphaACB\%
+\note{[Vinícius] Linha cheia é a nossa média, tracejada é CB. Com alfa 0,75 as curvas quase se sobrepõem. Com
+m = 30 e alfa 0,25 há distância. Hipótese: nossa eficiência usa pesos 1/b, enquanto CB usam os duais da LP, que
+dizem quais recursos estão de fato escassos. E CB têm 12,5 vezes mais avaliações.}
+\end{frame}
+
+% 12 --------------------------------------------------------------------------
+\begin{frame}{Ablação: o que cada componente acrescenta}
+\begin{columns}[c]
+\column{0.55\textwidth}
+\includegraphics[width=\linewidth]{ablacao_cd.pdf}
+\column{0.43\textwidth}
+\small
+Gap LP médio (27 inst.\ $\times$ 5 sementes):
+\begin{itemize}
+  \item \var{greedy} \abGapGreedy\% $\to$ \var{greedy\_ls} \abGapGreedyLs\%
+  \item \var{rk\_pure} \abGapRkPure\% \;(não supera \var{greedy\_ls})
+  \item $+$D2 \abDifA, $+$semeadura \abDifB, $+$BL \abDifC, $+$ajuste \abDifD{} p.p.
+  \item \var{full}: \alert{\abGapFull\%}; os 4 passos com Wilcoxon-Holm $p<0{,}05$
+\end{itemize}
+\end{columns}
+\note{[Vinícius] Friedman rejeita a igualdade. Cada passo da cadeia melhora significativamente pelo Wilcoxon
+pareado. O maior ganho é o viés de eficiência. O BRKGA puro não supera o guloso com busca local, que roda em
+menos de 1 ms: o conhecimento do problema está no decodificador e na BL. No diagrama, full e rk\_ls ficam
+ligados, porque o Nemenyi é mais conservador.}
+\end{frame}
+
+% 13 --------------------------------------------------------------------------
+\begin{frame}{Convergência e tempo}
+\begin{columns}[c]
+\column{0.6\textwidth}
+\includegraphics[width=\linewidth]{convergencia.pdf}
+\column{0.38\textwidth}
+\small
+\begin{itemize}
+  \item com $n = 500$, o melhor aparece após $\approx$80\% do orçamento: \alert{ainda melhorando}
+  \item \finFracUltimoQuarto\% das execuções melhoram no último quarto
+  \item \finTempoMedio{} s por execução; teste final em \finTempoTotalH{} h
+\end{itemize}
+\end{columns}
+\note{[Vinícius] Escala log nos dois eixos. As variantes sem BL estagnam cedo; com BL continuam descendo. Nas
+instâncias grandes o orçamento acabou antes da convergência, então parte da diferença para CB é orçamento.}
+\end{frame}
+
+% 14 --------------------------------------------------------------------------
+\begin{frame}{Limitações e conclusões}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{Limitações}
+\small
+\begin{itemize}
+  \item 80\,000 avaliações (CB: $10^6$)
+  \item 10 sementes, não 30
+  \item calibração um fator por vez
+  \item BKS de 1998; gap LP é limite, não ótimo
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{Conclusões}
+\small
+\begin{itemize}
+  \item decodificador viável e maximal, sem reparo
+  \item gap \finGapMelhor\% vs.\ \finGapCB\% de CB, com 12,5$\times$ menos avaliações
+  \item todo componente ajuda; BL e viés são decisivos
+  \item \textbf{futuro}: duais LP, SWAP 2-1, ilhas, $10^6$ avaliações
+\end{itemize}
+\end{columns}
+\note{[Vinícius] Ler as limitações com honestidade: orçamento menor e menos sementes, pelo prazo. Fechar com a
+conclusão principal: perto de CB com uma fração do esforço, e o caminho para fechar a diferença são os duais LP.
+Agradecer e abrir para perguntas.}
+\end{frame}
